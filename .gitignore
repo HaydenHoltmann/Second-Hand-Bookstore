@@ -1,0 +1,12 @@
+#Directories
+/CMakeFiles
+/Second_Hand_Book_Store_autogen
+/.qt
+
+
+
+#Files
+cmake_install.cmake
+CMakeCache.txt
+Makefile
+Second_Hand_Book_Store

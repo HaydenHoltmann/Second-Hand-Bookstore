@@ -2,4 +2,4 @@
 
 cmake --build .
 
-./Second_Hand_Book_Store
+./Second_Hand_Book_Store >"log.txt"

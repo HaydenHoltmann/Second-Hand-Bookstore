@@ -1,14 +1,76 @@
 #include "database.h"
 #include <sqlite3.h>
 
-Database::Database() { }
+Database::Database()
+{
+    dbName = "books.sqlite";
+}
 
 Database::~Database() { }
 
 std::vector<std::vector<std::string>> Database::get_database()
 {
-    std::vector<std::vector<std::string>> dbOutput;
     sqlite3* db;
+    sqlite3_stmt* statement;
+    const char* tail;
 
-    return dbOutput;
+    // Creates connection to db
+    sqlite3_open(dbName, &db);
+
+    // SQL statement
+    std::string sql = "SELECT * FROM inventory;";
+
+    // sqlite3_exec(db, sql.c_str(), callback, NULL, NULL);
+
+    // Takes SQL statement and creates a "statement" object(sqlite3_stmt)
+    int exit = sqlite3_prepare_v2(db, sql.c_str(), sql.size(), &statement, &tail);
+
+    // Error Handling
+    if (exit != SQLITE_OK)
+    {
+        // Do stuff
+    }
+
+    // Get column names
+    for (int i = 0; i < sqlite3_column_count(statement); i++)
+    {
+        db_columns.push_back(sqlite3_column_name(statement, i));
+    }
+
+    // Steps into first row of the tab
+    exit = sqlite3_step(statement);
+
+    // Loop through every entry in every column
+    for (int i = 0; i < sqlite3_column_count(statement); i++)
+    {
+        std::vector<std::string> inputVector;
+
+        // Loop entries in single column
+        while (exit == SQLITE_ROW)
+        {
+            // Convert const unsigned char* to a string
+            std::string rowValue = std::string(reinterpret_cast<const char*>(sqlite3_column_text(statement, i)));
+
+            // Add all values in the column into the temporary vector
+            inputVector.push_back(rowValue);
+
+            // Step into the next row
+            exit = sqlite3_step(statement);
+        }
+
+        // Add temporary vector to the db vector
+        db_vector.push_back(inputVector);
+        // Empty temporary vector
+        inputVector.clear();
+
+        // Reset statement object to the first row
+        exit = sqlite3_reset(statement);
+        exit = sqlite3_step(statement);
+    }
+
+    sqlite3_finalize(statement);
+
+    sqlite3_close(db);
+
+    return db_vector;
 }

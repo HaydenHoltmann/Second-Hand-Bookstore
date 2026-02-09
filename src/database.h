@@ -8,8 +8,10 @@ public:
     Database();
     ~Database();
     std::vector<std::vector<std::string>> get_database();
+    // Callback function repeats for each record
     static int callback(void* notUsed, int argc, char** argv, char** azColName)
     {
+        // argc = 11, argv = 11 values, azColName = 11 headers
         for (int i = 0; i < argc; i++)
         {
             std::cout << azColName[i] << ": " << argv[i] << std::endl;
@@ -25,4 +27,7 @@ public:
     }
 
 private:
+    const char* dbName;
+    std::vector<std::string> db_columns;
+    std::vector<std::vector<std::string>> db_vector;
 };

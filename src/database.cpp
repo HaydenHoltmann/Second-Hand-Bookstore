@@ -8,7 +8,7 @@ Database::Database()
 
 Database::~Database() { }
 
-std::vector<std::vector<std::string>> Database::get_database()
+std::vector<std::vector<std::string>> Database::getDatabase()
 {
     sqlite3* db;
     sqlite3_stmt* statement;
@@ -28,13 +28,14 @@ std::vector<std::vector<std::string>> Database::get_database()
     // Error Handling
     if (exit != SQLITE_OK)
     {
-        // Do stuff
+        // TODO: Add error handling
+        //  Do stuff
     }
 
     // Get column names
     for (int i = 0; i < sqlite3_column_count(statement); i++)
     {
-        db_columns.push_back(sqlite3_column_name(statement, i));
+        dbColumns.push_back(sqlite3_column_name(statement, i));
     }
 
     // Steps into first row of the tab
@@ -59,7 +60,7 @@ std::vector<std::vector<std::string>> Database::get_database()
         }
 
         // Add temporary vector to the db vector
-        db_vector.push_back(inputVector);
+        dbVector.push_back(inputVector);
         // Empty temporary vector
         inputVector.clear();
 
@@ -72,5 +73,17 @@ std::vector<std::vector<std::string>> Database::get_database()
 
     sqlite3_close(db);
 
-    return db_vector;
+    return dbVector;
+}
+
+void Database::outputDatabase()
+{
+    for (int j = 0; j < dbVector[0].size(); j++)
+    {
+        for (int i = 0; i < dbVector.size(); i++)
+        {
+            std::cout << dbVector[i][j] << " | ";
+        }
+        std::cout << std::endl;
+    }
 }

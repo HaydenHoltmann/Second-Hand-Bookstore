@@ -2,12 +2,15 @@
 #include <sqlite3.h>
 #include <vector>
 
+//Database doesn't need to be a Singleton because it's a class for interacting with databases, therefore different instances can be interacting
+//with different databases
+
 class Database
 {
 public:
     Database();
     ~Database();
-    std::vector<std::vector<std::string>> get_database();
+    std::vector<std::vector<std::string>> getDatabase();
     // Callback function repeats for each record
     static int callback(void* notUsed, int argc, char** argv, char** azColName)
     {
@@ -25,9 +28,10 @@ public:
 
         return 0;
     }
+    void outputDatabase();
 
 private:
     const char* dbName;
-    std::vector<std::string> db_columns;
-    std::vector<std::vector<std::string>> db_vector;
+    std::vector<std::string> dbColumns;
+    std::vector<std::vector<std::string>> dbVector;
 };

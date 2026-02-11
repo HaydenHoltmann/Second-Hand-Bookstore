@@ -14,6 +14,7 @@ set(CMAKE_PREFIX_PATH "/home/hayden/Qt/6.8.2/gcc_64/lib/cmake/Qt6")
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 find_package(SQLite3)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Gui)
 
 
 set(PROJECT_SOURCES
@@ -23,12 +24,15 @@ set(PROJECT_SOURCES
         src/database.h
         src/database.cpp
         #src/sqlite3.c
+        src/bookmodel.h
+        src/bookmodel.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
   qt_add_executable(Second_Hand_Book_Store
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        src/bookmodel.h src/bookmodel.cpp
     )
   # Define target properties for Android with Qt 6 as:
   #    set_property(TARGET Second_Hand_Book_Store APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
@@ -50,6 +54,7 @@ endif()
 
 target_link_libraries(Second_Hand_Book_Store PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
 target_link_libraries(Second_Hand_Book_Store PRIVATE SQLite::SQLite3)
+target_link_libraries(Second_Hand_Book_Store PRIVATE Qt${QT_VERSION_MAJOR}::Gui)
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an

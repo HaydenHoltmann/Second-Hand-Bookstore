@@ -17,6 +17,9 @@ std::vector<std::vector<std::string>> Database::getDatabase()
     // Creates connection to db
     sqlite3_open(dbName, &db);
 
+    //At the moment handles a single table at a time, using the below statement. How will relational tables be handled? Don't have to worry about this
+    //specifically for this project, because only one table is required
+
     // SQL statement
     std::string sql = "SELECT * FROM inventory;";
 
@@ -41,6 +44,7 @@ std::vector<std::vector<std::string>> Database::getDatabase()
     // Steps into first row of the tab
     exit = sqlite3_step(statement);
 
+    //TODO: Make sure that if an entry is null, it saved in the vector as "". Every column should have the same number of rows
     // Loop through every entry in every column
     for (int i = 0; i < sqlite3_column_count(statement); i++)
     {
@@ -78,12 +82,24 @@ std::vector<std::vector<std::string>> Database::getDatabase()
 
 void Database::outputDatabase()
 {
-    for (int j = 0; j < dbVector[0].size(); j++)
+    if(!dbVector.empty())
     {
-        for (int i = 0; i < dbVector.size(); i++)
+        for (int j = 0; j < dbVector[0].size(); j++)
         {
-            std::cout << dbVector[i][j] << " | ";
+            for (int i = 0; i < dbVector.size(); i++)
+            {
+                std::cout << dbVector[i][j] << " | ";
+            }
+            std::cout << std::endl;
         }
-        std::cout << std::endl;
     }
+    else
+    {
+        std::cout << "Database is empty" << std::endl;
+    }
+}
+
+std::vector<std::string> Database::getColumns()
+{
+    return dbColumns;
 }

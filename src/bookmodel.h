@@ -2,16 +2,15 @@
 #define BOOKMODEL_H
 
 #include <QObject>
-#include <QStandardItem>
-#include <QStandardItemModel>
-//#include "database.h"
 #include <vector>
-#include <iostream>
+#include <QStandardItemModel>
+
 
 class BookModel
 {
 public:
-    void setModel(std::vector<std::vector<std::string>> database);
+    void setModel(std::vector<std::string> columnNames, std::vector<std::vector<std::string>> database);
+    QStandardItemModel* getModel();
     static BookModel* getInstance();
     void setTestValue(std::string val);
     std::string getTestValue();
@@ -23,6 +22,7 @@ private:
     BookModel();
     static BookModel* model;
     std::string testValue;
+    QStandardItemModel* bookModel;
 
 };
 

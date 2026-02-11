@@ -1,9 +1,11 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include <QGridLayout>
 #include <QMainWindow>
-#include <QPushButton>
+
+class QGridLayout;
+class QPushButton;
+class QTableView;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
@@ -15,5 +17,6 @@ public:
 private:
   QGridLayout *layout;
   QPushButton *testButton;
+  QTableView* table;
 };
 #endif // MAINWINDOW_H

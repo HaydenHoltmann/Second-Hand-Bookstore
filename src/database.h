@@ -29,6 +29,7 @@ public:
         return 0;
     }
     void outputDatabase();
+    std::vector<std::string> getColumns();
 
 private:
     const char* dbName;

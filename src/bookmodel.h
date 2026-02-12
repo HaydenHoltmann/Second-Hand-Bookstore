@@ -18,11 +18,16 @@ public:
     BookModel(const BookModel&) = delete;
     BookModel& operator=(const BookModel&) = delete;
 
+
+    int getColumns();
+    int getRows();
 private:
     BookModel();
     static BookModel* model;
     std::string testValue;
     QStandardItemModel* bookModel;
+    int columns;
+    int rows;
 
 };
 

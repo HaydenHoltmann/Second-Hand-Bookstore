@@ -11,13 +11,13 @@ BookModel* BookModel::model = nullptr;
 
 BookModel::BookModel()
 {
+    columns = 0;
+    rows = 0;
 }
 
 void BookModel::setModel(std::vector<std::string> columnNames, std::vector<std::vector<std::string> > database)
 {
-    int columns = database.size();
-
-    int rows = 0;
+    columns = database.size();
 
     //Checks that there are columns before accessing any elements of the vector. There will be no columns if there is no table
     if(columns > 0 && !database[0].empty())
@@ -38,6 +38,9 @@ void BookModel::setModel(std::vector<std::string> columnNames, std::vector<std::
         columnList.append(name);
     }
 
+    //Add Header for "add to cart"
+    columnList.append(QString("Add To Cart"));
+
     /*//Header name check(output)
     for(int j = 0; j < columnList->size(); j++)
     {
@@ -46,13 +49,11 @@ void BookModel::setModel(std::vector<std::string> columnNames, std::vector<std::
 
     bookModel->setHorizontalHeaderLabels(columnList);
 
-    //TODO: Add records to the model
+    //Add records to the model
     for(int i = 0; i < columns; i++)
     {
         for(int j = 0; j < rows; j++)
         {
-            std::cout << database[i][j] << std::endl;
-
             QString itemText = QString::fromStdString(database[i][j]);
             QStandardItem* dbItem = new QStandardItem(itemText);
 
@@ -61,6 +62,13 @@ void BookModel::setModel(std::vector<std::string> columnNames, std::vector<std::
         }
     }
 
+    //Add empty column to model for "add to cart"
+    for(int k = 0; k < rows; k++)
+    {
+        QStandardItem* emptyItem = new QStandardItem();
+
+        bookModel->setItem(k, columns, emptyItem);
+    }
 }
 
 QStandardItemModel *BookModel::getModel()
@@ -87,5 +95,15 @@ void BookModel::setTestValue(std::string val)
 std::string BookModel::getTestValue()
 {
     return testValue;
+}
+
+int BookModel::getColumns()
+{
+    return columns;
+}
+
+int BookModel::getRows()
+{
+    return rows;
 }
 

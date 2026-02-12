@@ -14,9 +14,14 @@ public:
   MainWindow(QWidget *parent = nullptr);
   ~MainWindow();
 
+public slots:
+  void testSlot();
+  void cartProcess();
+
 private:
   QGridLayout *layout;
   QPushButton *testButton;
   QTableView* table;
+  QPushButton* addButton;
 };
 #endif // MAINWINDOW_H

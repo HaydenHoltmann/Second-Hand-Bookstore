@@ -26,6 +26,10 @@ set(PROJECT_SOURCES
         #src/sqlite3.c
         src/bookmodel.h
         src/bookmodel.cpp
+        src/bookdelegate.h
+        src/bookdelegate.cpp
+        src/cart.h
+        src/cart.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -33,6 +37,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
         src/bookmodel.h src/bookmodel.cpp
+        src/bookdelegate.h src/bookdelegate.cpp
+        src/cart.h src/cart.cpp
     )
   # Define target properties for Android with Qt 6 as:
   #    set_property(TARGET Second_Hand_Book_Store APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

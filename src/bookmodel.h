@@ -5,7 +5,6 @@
 #include <vector>
 #include <QStandardItemModel>
 
-
 class BookModel
 {
 public:
@@ -18,6 +17,20 @@ public:
     BookModel(const BookModel&) = delete;
     BookModel& operator=(const BookModel&) = delete;
 
+    enum columnNo{
+        ID = 0,
+        NAME = 1,
+        AUTHOR = 2,
+        DATE = 3,
+        PUBLISHER = 4,
+        GENRE = 5,
+        ISBN = 6,
+        ISBN13 = 7,
+        PRICE = 8,
+        QUANTITY = 9,
+        CONDITION = 10,
+        CART_BUTTON = 11,
+    };
 
     int getColumns();
     int getRows();

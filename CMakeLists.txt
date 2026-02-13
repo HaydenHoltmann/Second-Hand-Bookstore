@@ -30,6 +30,7 @@ set(PROJECT_SOURCES
         src/bookdelegate.cpp
         src/cart.h
         src/cart.cpp
+        stylesheets.qss
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

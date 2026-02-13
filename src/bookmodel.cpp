@@ -7,6 +7,12 @@
 #include <QStringList>
 #include <QDebug>
 
+enum{
+    ID = 0,
+
+
+};
+
 BookModel* BookModel::model = nullptr;
 
 BookModel::BookModel()

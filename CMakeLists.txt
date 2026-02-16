@@ -28,9 +28,13 @@ set(PROJECT_SOURCES
         src/bookmodel.cpp
         src/bookdelegate.h
         src/bookdelegate.cpp
-        src/cart.h
-        src/cart.cpp
         stylesheets.qss
+        src/cartaddwidget.h
+        src/cartaddwidget.cpp
+        src/cartdelegate.h
+        src/cartdelegate.cpp
+        src/cartwindow.h
+        src/cartwindow.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -39,7 +43,11 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         ${PROJECT_SOURCES}
         src/bookmodel.h src/bookmodel.cpp
         src/bookdelegate.h src/bookdelegate.cpp
-        src/cart.h src/cart.cpp
+
+        src/cartaddwidget.h src/cartaddwidget.cpp
+        src/cartmodel.h src/cartmodel.cpp
+        src/cartdelegate.h src/cartdelegate.cpp
+        src/cartwindow.h src/cartwindow.cpp
     )
   # Define target properties for Android with Qt 6 as:
   #    set_property(TARGET Second_Hand_Book_Store APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

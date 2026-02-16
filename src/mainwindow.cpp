@@ -14,9 +14,13 @@
 #include <QStatusBar>
 #include <QHeaderView>
 #include <QSpinBox>
+#include "cartaddwidget.h"
+#include "cartwindow.h"
+#include "bookdelegate.h"
+#include <vector>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
-//Widgets
+//Widgets-------
   table = new QTableView();
 
   QIcon icon("Icons/cart.svg");
@@ -34,10 +38,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   QWidget* spacer = new QWidget;
 
-  itemQuantity = new QSpinBox;
+  CartWindow* cartWin = new CartWindow;
 
 
-//ToolBars
+//ToolBars-------
   QToolBar* sideBar = new QToolBar;
   QToolBar* topBar = new QToolBar;
 
@@ -49,7 +53,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   topBar->addWidget(cartButton);
   topBar->setMovable(false);
 
-//Status bar
+//Status bar-------
   QStatusBar* status = new QStatusBar;
 
   status->addWidget(bookNoLabel);
@@ -57,7 +61,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   status->addWidget(cartAmountLabel);
 
 
-//TableView
+  bookDelegate = new BookDelegate;
+
+//TableView-------
   QFile style("stylesheets.qss");
   if(style.open(QIODevice::ReadOnly))
   {
@@ -87,7 +93,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   bookNoLabel->setText(QString("Total Books: %0").arg(QString::number(rows)));
 
 
-
+  //Adding buttons to view
   for(int i = 0; i < rows; i++)
   {
       QStandardItem* newItem = model->getModel()->item(i, columns);
@@ -95,13 +101,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
      //Returns the model index of the standard item
       QModelIndex modelIndex = newItem->index();
 
-      addToCartButton = new QPushButton("+");
-      addToCartButton->setStyleSheet("background-color: red");
+      addWidget = new CartAddWidget;
+      //addWidget->setStyleSheet("background-color: red");
+      addWidgets.append(addWidget);
+
+      addToCartButton = addWidget->getButton();
       addToCartButton->setAccessibleName(QString::number(i));
+      addWidget->getSpinBox()->setAccessibleName(QString::number(i));
+
 
      //Adds a widget in the cell of the model index
-      addToCartButton->setMaximumSize(40, 40);
-      table->setIndexWidget(modelIndex, addToCartButton);
+      addWidget->setButtonMaxSize(40, 40);
+      table->setIndexWidget(modelIndex, addWidget);
 
       //Add button to list
       buttonList.append(addToCartButton);
@@ -116,7 +127,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
       * Once in checkout, if checkout button is pressed, then selected items need to be removed from model and database(probably through a delegate)
       * What info carries on to cart? Copy the name, the isbn, all the data, what shows up in the cart, what gets added to the sale log, and what is needed to change the data
       */
-      //connect(addToCartButton, SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
+      //connect(addWidget, SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
   }
 
 //TODO: Set cart amount. For now putting it at 0.00, but it could be left off at something else
@@ -128,20 +139,27 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   spacer->setMinimumSize(table->size().width(), 10);
 
-//Window
+//Window-------
   this->addToolBar(Qt::RightToolBarArea, sideBar);
   this->addToolBar(Qt::TopToolBarArea, topBar);
 
   this->setStatusBar(status);
 
   this->setCentralWidget(table);
-  //this->adjustSize();
   this->resize(table->size());
 
   //Connect all the buttons to slots
   for(int i = 0; i < buttonList.size(); i++)
   {
       connect(buttonList.at(i), SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
+  }
+
+  //Opens Cart
+  connect(cartButton, SIGNAL(clicked(bool)), cartWin, SLOT(show()));
+
+  for(int j = 0; j < addWidgets.size(); j++)
+  {
+      connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
   }
 }
 
@@ -155,26 +173,18 @@ void MainWindow::testSlot()
 
 void MainWindow::cartProcess()
 {
-    qDebug() << "Add to Cart button was pressed.";
     int recordNo = 0;
 
-    //Get button that was pressed
+    //Get button that was pressed-------
     QPushButton* senderButton = qobject_cast<QPushButton*>(sender());
+    //Get the row number of the button that was pressed
     if(senderButton)
     {
-      senderButton->setText("This button was pressed");
       recordNo = senderButton->accessibleName().toInt();
     }
 
-    //Add QSpinBox with quantity of items
-
-    //Quantity cannot be greater than how much stock there is
-    QStandardItem* newItem = model->getModel()->item(recordNo, columns);
-
-    //Returns the model index of the standard item
-    QModelIndex modelIndex = newItem->index();
-
-    itemQuantity = new QSpinBox;
+    //For now leave itemQuantity as a member variable because we might need access to it in other functions
+    itemQuantity = addWidgets.at(recordNo)->getSpinBox();
 
     //Get quantity value for spinbox
     QStandardItem* quantItem = model->getModel()->item(recordNo, BookModel::QUANTITY);
@@ -182,13 +192,15 @@ void MainWindow::cartProcess()
 
     int quantValue = quantIndex.data().toInt();
 
+    //Set spinbox max here, because here we have access to the quantity value in the model
     itemQuantity->setMaximum(quantValue);
-    itemQuantity->setMinimum(1);
 
-    //TODO: If 0 remove from cart
-
-    table->setIndexWidget(modelIndex, itemQuantity);
-
-    //TODO: Update cartAmountLabel to show value of current cart
+    //TODO: Update cartAmountLabel to show value of current cart-------
 
 }
+
+void MainWindow::updateCart()
+{
+    qDebug() << "Cart updated";
+}
+

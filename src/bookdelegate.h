@@ -2,10 +2,11 @@
 #define BOOKDELEGATE_H
 
 #include <QObject>
+#include <QStyledItemDelegate>
 
-class BookDelegate
+class BookDelegate : public QStyledItemDelegate
 {
-    //Q_OBJECT
+    Q_OBJECT
 public:
     BookDelegate();
 };

@@ -7,18 +7,15 @@
 #include <QStringList>
 #include <QDebug>
 
-enum{
-    ID = 0,
-
-
-};
-
 BookModel* BookModel::model = nullptr;
 
 BookModel::BookModel()
 {
     columns = 0;
     rows = 0;
+
+    //So you don't get a segmentation fault if you don't use setModel();
+    bookModel = nullptr;
 }
 
 void BookModel::setModel(std::vector<std::string> columnNames, std::vector<std::vector<std::string> > database)
@@ -26,6 +23,7 @@ void BookModel::setModel(std::vector<std::string> columnNames, std::vector<std::
     columns = database.size();
 
     //Checks that there are columns before accessing any elements of the vector. There will be no columns if there is no table
+    //TODO: Check this with an empty database
     if(columns > 0 && !database[0].empty())
     {
         rows = database[0].size();

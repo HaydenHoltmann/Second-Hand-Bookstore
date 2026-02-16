@@ -4,8 +4,6 @@
 #include <QMainWindow>
 #include <QList>
 
-#include "cart.h"
-
 class QGridLayout;
 class QPushButton;
 class QTableView;
@@ -13,6 +11,8 @@ class QLineEdit;
 class QLabel;
 class QSpinBox;
 class BookModel;
+class CartAddWidget;
+class BookDelegate;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
@@ -24,13 +24,13 @@ public:
 public slots:
   void testSlot();
   void cartProcess();
+  void updateCart();
 
 private:
   QGridLayout *layout;
   QPushButton *testButton;
   QTableView* table;
   QPushButton* addToCartButton;
-  Cart customerCart;
 
   QPushButton* cartButton;
   QPushButton* newBookButton;
@@ -48,6 +48,11 @@ private:
   int rows;
 
   BookModel* model;
+  CartAddWidget* addWidget;
+
+  QList<CartAddWidget*> addWidgets;
+
+  BookDelegate* bookDelegate;
 
 };
 #endif // MAINWINDOW_H

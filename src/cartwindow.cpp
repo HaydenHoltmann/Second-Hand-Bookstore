@@ -3,6 +3,7 @@
 #include <QPushButton>
 #include <QToolBar>
 #include "cartmodel.h"
+#include <QDebug>
 
 CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 {
@@ -28,12 +29,15 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
     cartTable->setModel(model->getModel());
 
 
+
     //Window-------
     this->setCentralWidget(cartTable);
     this->addToolBar(Qt::BottomToolBarArea, bottomBar);
 }
 
-void CartWindow::setData(std::vector<std::string> columns, std::vector<std::vector<std::string>> database)
+void CartWindow::updateTable()
 {
-    model->setModel(columns, database);
+    cartTable->setModel(model->getModel());
+    qDebug() << "Update Table slot was run";
+
 }

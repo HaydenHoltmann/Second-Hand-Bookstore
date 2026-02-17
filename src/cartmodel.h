@@ -32,6 +32,7 @@ public:
 
     int getColumns();
     int getRows();
+
 private:
     CartModel();
     static CartModel* model;

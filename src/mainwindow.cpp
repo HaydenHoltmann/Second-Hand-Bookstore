@@ -18,6 +18,7 @@
 #include "cartwindow.h"
 #include "bookdelegate.h"
 #include <vector>
+#include "cartdelegate.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 //Widgets-------
@@ -38,7 +39,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   QWidget* spacer = new QWidget;
 
-  CartWindow* cartWin = new CartWindow;
+  cartWin = new CartWindow;
 
 
 //ToolBars-------
@@ -161,6 +162,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   {
       connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
   }
+
 }
 
 MainWindow::~MainWindow() {}
@@ -201,6 +203,44 @@ void MainWindow::cartProcess()
 
 void MainWindow::updateCart()
 {
+    CartDelegate* cartDel = new CartDelegate;
+
+
+    std::vector<std::string> columnNames;
+
+    int recordNo = 0;
+
+    //Get spinbox that was changed
+    QSpinBox* senderBox = qobject_cast<QSpinBox*>(sender());
+
+    if(senderBox)
+    {
+        recordNo = senderBox->accessibleName().toInt();
+    }
+
+    //Get header names from bookModel
+    for(int i = 0; i < columns; i++)
+    {
+        columnNames.push_back(model->getModel()->horizontalHeaderItem(i)->text().toStdString());
+    }
+
+    std::vector<std::string> record;
+
+    for(int j = 0; j < columns; j++)
+    {
+        //Add quantity 1 and make sure not to add double items
+        record.push_back(model->getModel()->item(recordNo, columns)->text().toStdString());
+
+    }
+
+    cartDB.push_back(record);
+
+
+    cartDel->setData(columnNames, cartDB);
+
     qDebug() << "Cart updated";
+
+    connect(cartDel, SIGNAL(modelChanged()), cartWin, SLOT(updateTable()));
+    connect(cartDel, SIGNAL(modelChanged()), this, SLOT(testSlot()));
 }
 

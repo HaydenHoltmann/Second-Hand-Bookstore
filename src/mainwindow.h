@@ -13,6 +13,7 @@ class QSpinBox;
 class BookModel;
 class CartAddWidget;
 class BookDelegate;
+class CartWindow;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
@@ -53,6 +54,11 @@ private:
   QList<CartAddWidget*> addWidgets;
 
   BookDelegate* bookDelegate;
+
+  std::vector<std::vector<std::string>> cartDB;
+
+  CartWindow* cartWin;
+
 
 };
 #endif // MAINWINDOW_H

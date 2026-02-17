@@ -57,6 +57,7 @@ void CartModel::setModel(std::vector<std::string> columnNames, std::vector<std::
 
         cartModel->setItem(k, columns, emptyItem);
     }
+
 }
 
 QStandardItemModel *CartModel::getModel()

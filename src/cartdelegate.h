@@ -2,12 +2,24 @@
 #define CARTDELEGATE_H
 
 #include <QObject>
+#include <QStyledItemDelegate>
 
-class CartDelegate
+class CartModel;
+
+class CartDelegate : public QStyledItemDelegate
 {
-    //Q_OBJECT
+    Q_OBJECT
 public:
+    static CartModel* getInstance();
+    void setData(std::vector<std::string> columns, std::vector<std::vector<std::string>> database);
+
+signals:
+    void modelChanged();
+
+private:
     CartDelegate();
+    CartModel* model;
+    static CartDelegate* delegate;
 };
 
 #endif // CARTDELEGATE_H

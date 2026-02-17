@@ -13,9 +13,11 @@ class CartWindow : public QMainWindow
     Q_OBJECT
 public:
     explicit CartWindow(QWidget* parent = nullptr);
-    void setData(std::vector<std::string> columns, std::vector<std::vector<std::string>> database);
 
 signals:
+
+public slots:
+    void updateTable();
 
 private:
     QTableView* cartTable;

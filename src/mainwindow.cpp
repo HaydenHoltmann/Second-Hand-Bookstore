@@ -237,14 +237,21 @@ void MainWindow::updateCart()
         columnNames.push_back(model->getModel()->horizontalHeaderItem(i)->text().toStdString());
     }
 
-    //TODO: Add data item to each individual vector, because the main vector is a vector of columns
     //Add records to vector
     for(int j = 0; j < columns; j++)
     {
         QStandardItem* columnItem = model->getModel()->item(recordNo, j);
         QModelIndex columnIndex = columnItem->index();
 
-        cartDB[j].push_back(columnIndex.data().toString().toStdString());
+        //We can use BookModel::QUANTITY because it refers to the correct column, and we are getting the data from BookModel
+        if(j == BookModel::QUANTITY)
+        {
+            cartDB[j].push_back(senderBox->text().toStdString());
+        }
+        else
+        {
+            cartDB[j].push_back(columnIndex.data().toString().toStdString());
+        }
 
     }
 

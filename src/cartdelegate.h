@@ -10,11 +10,12 @@ class CartDelegate : public QStyledItemDelegate
 {
     Q_OBJECT
 public:
-    static CartModel* getInstance();
+    static CartDelegate* getInstance();
     void setData(std::vector<std::string> columns, std::vector<std::vector<std::string>> database);
 
 signals:
     void modelChanged();
+
 
 private:
     CartDelegate();

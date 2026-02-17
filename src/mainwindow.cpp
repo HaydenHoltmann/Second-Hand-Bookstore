@@ -19,6 +19,7 @@
 #include "bookdelegate.h"
 #include <vector>
 #include "cartdelegate.h"
+#include <QString>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 //Widgets-------
@@ -39,7 +40,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   QWidget* spacer = new QWidget;
 
-  cartWin = new CartWindow;
+  cartWin = new CartWindow(this);
 
 
 //ToolBars-------
@@ -140,6 +141,13 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   spacer->setMinimumSize(table->size().width(), 10);
 
+//Filling cartDB with empty column vectors-------
+  for(int i = 0; i < columns; i++)
+  {
+    cartDB.push_back(std::vector<std::string>());
+  }
+
+
 //Window-------
   this->addToolBar(Qt::RightToolBarArea, sideBar);
   this->addToolBar(Qt::TopToolBarArea, topBar);
@@ -149,6 +157,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   this->setCentralWidget(table);
   this->resize(table->size());
 
+  this->setWindowTitle("Book Store");
+
+
+
+//Signals and Slots-------
   //Connect all the buttons to slots
   for(int i = 0; i < buttonList.size(); i++)
   {
@@ -203,8 +216,8 @@ void MainWindow::cartProcess()
 
 void MainWindow::updateCart()
 {
-    CartDelegate* cartDel = new CartDelegate;
-
+    //Makes changes to the model
+    CartDelegate* cartDel = CartDelegate::getInstance();
 
     std::vector<std::string> columnNames;
 
@@ -224,23 +237,23 @@ void MainWindow::updateCart()
         columnNames.push_back(model->getModel()->horizontalHeaderItem(i)->text().toStdString());
     }
 
-    std::vector<std::string> record;
-
+    //TODO: Add data item to each individual vector, because the main vector is a vector of columns
+    //Add records to vector
     for(int j = 0; j < columns; j++)
     {
-        //Add quantity 1 and make sure not to add double items
-        record.push_back(model->getModel()->item(recordNo, columns)->text().toStdString());
+        QStandardItem* columnItem = model->getModel()->item(recordNo, j);
+        QModelIndex columnIndex = columnItem->index();
+
+        cartDB[j].push_back(columnIndex.data().toString().toStdString());
 
     }
-
-    cartDB.push_back(record);
 
 
     cartDel->setData(columnNames, cartDB);
 
     qDebug() << "Cart updated";
 
-    connect(cartDel, SIGNAL(modelChanged()), cartWin, SLOT(updateTable()));
-    connect(cartDel, SIGNAL(modelChanged()), this, SLOT(testSlot()));
+    cartWin->updateTable();
+
 }
 

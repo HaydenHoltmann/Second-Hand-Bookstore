@@ -77,6 +77,7 @@ std::vector<std::vector<std::string>> Database::getDatabase()
 
     sqlite3_close(db);
 
+    //This vector holds 11 vectors that hold 200 rows. Therefore it's a vector of columns
     return dbVector;
 }
 

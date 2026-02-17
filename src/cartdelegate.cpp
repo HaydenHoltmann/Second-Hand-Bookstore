@@ -9,14 +9,14 @@ CartDelegate::CartDelegate()
     model = CartModel::getInstance();
 }
 
-CartModel *CartDelegate::getInstance()
+CartDelegate* CartDelegate::getInstance()
 {
-    if(model == nullptr)
+    if(delegate == nullptr)
     {
-        model = new CartDelegate;
+        delegate = new CartDelegate;
     }
 
-    return model;
+    return delegate;
 
 }
 
@@ -28,3 +28,4 @@ void CartDelegate::setData(std::vector<std::string> columns, std::vector<std::ve
 
 
 }
+

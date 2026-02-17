@@ -33,6 +33,8 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
     //Window-------
     this->setCentralWidget(cartTable);
     this->addToolBar(Qt::BottomToolBarArea, bottomBar);
+    this->setWindowTitle("Cart");
+
 }
 
 void CartWindow::updateTable()

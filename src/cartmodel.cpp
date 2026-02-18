@@ -14,6 +14,7 @@ CartModel::CartModel()
 
 void CartModel::setModel(std::vector<std::string> columnNames, std::vector<std::vector<std::string> > cartItems)
 {
+    qDebug() << "In CartModel setModel()";
     columns = cartItems.size();
 
     //Checks that there are columns.
@@ -21,6 +22,12 @@ void CartModel::setModel(std::vector<std::string> columnNames, std::vector<std::
     if(columns > 0 && !cartItems[0].empty())
     {
         rows = cartItems[0].size();
+    }
+    else
+    {
+        //Makes rows zero if the column is empty. rows exists the the life of the CartModel object, therefore everytime the function is called, if it was empty
+        //it wouldn't update the rows value and cause a segmentation fault
+        rows = 0;
     }
 
     cartModel = new QStandardItemModel(rows, columns);

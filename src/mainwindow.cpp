@@ -26,9 +26,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   table = new QTableView();
 
   //Terminal
-  QIcon icon("Icons/cart.svg");
+  //QIcon icon("Icons/cart.svg");
   //Qt Creator
-  //QIcon icon("../../Icons/cart.svg");
+  QIcon icon("../../Icons/cart.svg");
 
   //TODO: Add tooltips to things
 
@@ -246,20 +246,28 @@ void MainWindow::updateCart()
     QStandardItem* idItem = model->getModel()->item(recordNo, BookModel::ID);
     QModelIndex idIndex = idItem->index();
 
-    qDebug() << "cartDb size: " << cartDB[BookModel::ID].size();
     for(int k = 0; k < cartDB[BookModel::ID].size(); k++)
     {
-        qDebug() << "k: " << k;
-
         if(cartDB[BookModel::ID][k] == idIndex.data().toString().toStdString())
         {
-            qDebug() << "Have a book with this Id";
             cartDB[BookModel::QUANTITY][k] = senderBox->text().toStdString();
             repeat = true;
         }
 
     }
 
+    //TODO: Bug where it doesn't remove the record, just stays there at 0 only happens sometimes
+    //If quantity is 0, remove the record from the database-------
+    if(senderBox->value() == 0)
+    {
+        //Remove record
+        for(int l = 0; l < cartDB.size(); l++)
+        {
+            cartDB[l].erase(cartDB[l].begin() + recordNo);
+        }
+
+        qDebug() << QString("Record No. %0 was erased").arg(recordNo);
+    }
 
     //Add records to vector-------
     if(repeat == false)

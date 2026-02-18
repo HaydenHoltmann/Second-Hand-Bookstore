@@ -28,4 +28,3 @@ void CartDelegate::setData(std::vector<std::string> columns, std::vector<std::ve
 
 
 }
-

@@ -4,9 +4,9 @@
 Database::Database()
 {
     //Terminal
-    dbName = "books.sqlite";
+    //dbName = "books.sqlite";
     //Qt Creator
-    //dbName = "../../books.sqlite";
+    dbName = "../../books.sqlite";
 }
 
 Database::~Database() { }

@@ -25,7 +25,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 //Widgets-------
   table = new QTableView();
 
+  //Terminal
   QIcon icon("Icons/cart.svg");
+  //Qt Creator
+  //QIcon icon("../../Icons/cart.svg");
 
   //TODO: Add tooltips to things
 
@@ -64,6 +67,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
 
   bookDelegate = new BookDelegate;
+  //TODO: update book model using the book delegate. Make sure to update book_id, because if a book goes out of stock, all the books will need to be moved up one space
 
 //TableView-------
   QFile style("stylesheets.qss");
@@ -223,7 +227,7 @@ void MainWindow::updateCart()
 
     int recordNo = 0;
 
-    //Get spinbox that was changed
+    //Get spinbox that was changed-------
     QSpinBox* senderBox = qobject_cast<QSpinBox*>(sender());
 
     if(senderBox)
@@ -231,28 +235,53 @@ void MainWindow::updateCart()
         recordNo = senderBox->accessibleName().toInt();
     }
 
-    //Get header names from bookModel
+    //Get header names from bookModel-------
     for(int i = 0; i < columns; i++)
     {
         columnNames.push_back(model->getModel()->horizontalHeaderItem(i)->text().toStdString());
     }
 
-    //Add records to vector
-    for(int j = 0; j < columns; j++)
+    //If the item already exist, update the quantity, don't add it again-------
+    bool repeat = false;
+    QStandardItem* idItem = model->getModel()->item(recordNo, BookModel::ID);
+    QModelIndex idIndex = idItem->index();
+
+    qDebug() << "cartDb size: " << cartDB[BookModel::ID].size();
+    for(int k = 0; k < cartDB[BookModel::ID].size(); k++)
     {
-        QStandardItem* columnItem = model->getModel()->item(recordNo, j);
-        QModelIndex columnIndex = columnItem->index();
+        qDebug() << "k: " << k;
 
-        //We can use BookModel::QUANTITY because it refers to the correct column, and we are getting the data from BookModel
-        if(j == BookModel::QUANTITY)
+        if(cartDB[BookModel::ID][k] == idIndex.data().toString().toStdString())
         {
-            cartDB[j].push_back(senderBox->text().toStdString());
-        }
-        else
-        {
-            cartDB[j].push_back(columnIndex.data().toString().toStdString());
+            qDebug() << "Have a book with this Id";
+            cartDB[BookModel::QUANTITY][k] = senderBox->text().toStdString();
+            repeat = true;
         }
 
+    }
+
+
+    //Add records to vector-------
+    if(repeat == false)
+    {
+        for(int j = 0; j < columns; j++)
+        {
+                QStandardItem* columnItem = model->getModel()->item(recordNo, j);
+                QModelIndex columnIndex = columnItem->index();
+
+
+                //TODO: If quantity is zero, remove the book from the cart model
+                //We can use BookModel::QUANTITY because it refers to the correct column, and we are getting the data from BookModel
+                if(j == BookModel::QUANTITY)
+                {
+                    cartDB[j].push_back(senderBox->text().toStdString());
+                }
+                else
+                {
+                    cartDB[j].push_back(columnIndex.data().toString().toStdString());
+                }
+
+        }
     }
 
 

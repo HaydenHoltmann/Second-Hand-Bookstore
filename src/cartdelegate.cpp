@@ -24,7 +24,7 @@ void CartDelegate::setData(std::vector<std::string> columns, std::vector<std::ve
 {
     model->setModel(columns, database);
 
-    std::cout<<"CartDelegate::setData() is run"<<std::endl;
+    //std::cout<<"CartDelegate::setData() is run"<<std::endl;
 
 
 }

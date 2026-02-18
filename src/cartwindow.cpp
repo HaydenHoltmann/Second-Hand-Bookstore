@@ -40,6 +40,6 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 void CartWindow::updateTable()
 {
     cartTable->setModel(model->getModel());
-    qDebug() << "Update Table slot was run";
+    //qDebug() << "Update Table slot was run";
 
 }

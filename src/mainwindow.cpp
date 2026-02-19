@@ -245,10 +245,12 @@ void MainWindow::updateCart()
     bool repeat = false;
     QStandardItem* idItem = model->getModel()->item(recordNo, BookModel::ID);
     QModelIndex idIndex = idItem->index();
+    //book_id for book at recordNo
+    std::string recordBookID = idIndex.data().toString().toStdString();
 
     for(int k = 0; k < cartDB[BookModel::ID].size(); k++)
     {
-        if(cartDB[BookModel::ID][k] == idIndex.data().toString().toStdString())
+        if(cartDB[BookModel::ID][k] == recordBookID)
         {
             cartDB[BookModel::QUANTITY][k] = senderBox->text().toStdString();
             repeat = true;
@@ -256,17 +258,27 @@ void MainWindow::updateCart()
 
     }
 
-    //TODO: Bug where it doesn't remove the record, just stays there at 0 only happens sometimes
     //If quantity is 0, remove the record from the database-------
     if(senderBox->value() == 0)
     {
+        //Get the index value from cartDB using book_id rather than using recordNo
+        int indexNo = 0;
+
+        for(int x = 0; x < cartDB[BookModel::ID].size(); x++)
+        {
+            if(cartDB[BookModel::ID][x] == recordBookID)
+            {
+                indexNo = x;
+            }
+        }
+
         //Remove record
         for(int l = 0; l < cartDB.size(); l++)
         {
-            cartDB[l].erase(cartDB[l].begin() + recordNo);
+            cartDB[l].erase(cartDB[l].begin() + indexNo);
         }
 
-        qDebug() << QString("Record No. %0 was erased").arg(recordNo);
+        qDebug() << QString("Record No. %0 was erased at index %1").arg(recordNo).arg(indexNo);
     }
 
     //Add records to vector-------
@@ -278,7 +290,6 @@ void MainWindow::updateCart()
                 QModelIndex columnIndex = columnItem->index();
 
 
-                //TODO: If quantity is zero, remove the book from the cart model
                 //We can use BookModel::QUANTITY because it refers to the correct column, and we are getting the data from BookModel
                 if(j == BookModel::QUANTITY)
                 {

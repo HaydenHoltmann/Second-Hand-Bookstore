@@ -320,6 +320,7 @@ void MainWindow::updateCart()
 
 
     cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(currentCost, 'f', 2)));
+    cartWin->updateTotal(currentCost);
 
 
     qDebug() << "Cart updated";

@@ -5,6 +5,7 @@
 #include "cartmodel.h"
 #include <QDebug>
 #include <QMessageBox>
+#include <QLabel>
 
 CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 {
@@ -17,10 +18,13 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
     //When pressed, confirm empty
     emptyCartButton = new QPushButton("Empty Cart");
 
+    cartTotalLabel = new QLabel(QString("Cart Total: R%0").arg(QString::number(0.00, 'f', 2)));
+
     QToolBar* bottomBar = new QToolBar;
 
     bottomBar->addWidget(emptyCartButton);
     bottomBar->addWidget(buyButton);
+    bottomBar->addWidget(cartTotalLabel);
 
     bottomBar->setMovable(false);
 
@@ -39,6 +43,11 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
     //Signals and Slots-------
     connect(emptyCartButton, SIGNAL(clicked(bool)), this, SLOT(emptyTheCart()));
 
+}
+
+void CartWindow::updateTotal(double total)
+{
+    cartTotalLabel->setText(QString("Cart Total: R%0").arg(QString::number(total, 'f', 2)));
 }
 
 void CartWindow::updateTable()

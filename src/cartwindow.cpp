@@ -4,6 +4,7 @@
 #include <QToolBar>
 #include "cartmodel.h"
 #include <QDebug>
+#include <QMessageBox>
 
 CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 {
@@ -35,11 +36,26 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
     this->addToolBar(Qt::BottomToolBarArea, bottomBar);
     this->setWindowTitle("Cart");
 
+    //Signals and Slots-------
+    connect(emptyCartButton, SIGNAL(clicked(bool)), this, SLOT(emptyTheCart()));
+
 }
 
 void CartWindow::updateTable()
 {
     cartTable->setModel(model->getModel());
-    //qDebug() << "Update Table slot was run";
+}
+
+void CartWindow::emptyTheCart()
+{
+    emptyCartMessage = new QMessageBox(this);
+    emptyCartMessage->setText("Are you sure you want to empty the cart?");
+    emptyCartMessage->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+
+    if(emptyCartMessage->exec() == QMessageBox::Yes)
+    {
+        qDebug() << "Cart has been emptied!";
+        emit emptyPressed();
+    }
 
 }

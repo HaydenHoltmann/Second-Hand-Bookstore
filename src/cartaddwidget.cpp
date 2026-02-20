@@ -18,6 +18,7 @@ CartAddWidget::CartAddWidget(QWidget* parent)
 
     //quantityBox->setMinimum(0);
     quantityBox->hide();
+    quantityBox->setValue(0);
 
 
     this->setLayout(layout);
@@ -54,6 +55,7 @@ QSpinBox *CartAddWidget::getSpinBox()
     return quantityBox;
 }
 
+
 void CartAddWidget::test()
 {
     /*qDebug() << "The button was pressed from inside of the widget";
@@ -84,5 +86,14 @@ void CartAddWidget::hideSpinBox(QString value)
     {
         quantityBox->hide();
     }
+}
+
+void CartAddWidget::resetSpinBox()
+{
+    delete quantityBox;
+    quantityBox = nullptr;
+    quantityBox = new QSpinBox;
+
+    quantityBox->hide();
 }
 

@@ -137,8 +137,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   }
 
 //TODO: Set cart amount. For now putting it at 0.00, but it could be left off at something else
-  double total = 0.20;
-  cartAmountLabel->setText(QString("Cart Total: %0").arg(QString::number(total, 'G', 6)));
+  double total = 0.00;
+  cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(total, 'f', 2)));
 
   table->resizeRowsToContents();
   table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -163,6 +163,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   this->setWindowTitle("Book Store");
 
+  this->setObjectName("Main Window");
+
 
 
 //Signals and Slots-------
@@ -179,6 +181,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   {
       connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
   }
+
+  connect(cartWin, SIGNAL(emptyPressed()), this, SLOT(emptyCart()));
 
 }
 
@@ -220,10 +224,9 @@ void MainWindow::cartProcess()
 
 void MainWindow::updateCart()
 {
+    //TODO: BUG: Every time I add a book, it adds the headers again
     //Makes changes to the model
     CartDelegate* cartDel = CartDelegate::getInstance();
-
-    std::vector<std::string> columnNames;
 
     int recordNo = 0;
 
@@ -303,12 +306,76 @@ void MainWindow::updateCart()
         }
     }
 
-
     cartDel->setData(columnNames, cartDB);
+
+    //Update cart cost-------
+    double currentCost = 0.00;
+
+    for(int y = 0; y < cartDB[BookModel::PRICE].size(); y++)
+    {
+        qDebug() << "Price: " << cartDB[BookModel::PRICE][y];
+        qDebug() << "Quantity: " << cartDB[BookModel::QUANTITY][y];
+        currentCost += (std::stod(cartDB[BookModel::PRICE][y])  * std::stod(cartDB[BookModel::QUANTITY][y]));
+    }
+
+
+    cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(currentCost, 'f', 2)));
+
 
     qDebug() << "Cart updated";
 
     cartWin->updateTable();
 
+}
+
+void MainWindow::emptyCart()
+{
+    qDebug() << "Empty Cart Slot: " << cartDB.size();
+
+    for(int i = 0; i < cartDB.size(); i++)
+    {
+        cartDB[i].clear();
+    }
+
+    //Update Cart-------
+    //Can't call updateCart() without a spinbox widget
+    CartDelegate* cartDel = CartDelegate::getInstance();
+
+    cartDel->setData(columnNames, cartDB);
+    cartWin->updateTable();
+
+    //TODO: Set spinboxes to zero-------
+    qDebug() << "In emptyCart() in MainWindow, addWidgets size: " << addWidgets.size();
+
+    for(int j = 0; j < addWidgets.size(); j++)
+    {
+        QSpinBox* currentBox = addWidgets[j]->getSpinBox();
+        qDebug() << "j: " << j;
+        qDebug() << "value: " << currentBox->value();
+
+        if(currentBox->value() > 0)
+        {
+            //currentBox->setValue(0);
+            qDebug() << addWidgets.size();
+            /*delete addWidgets[j];
+
+            addWidgets[j] = new CartAddWidget;
+            QStandardItem* newItem = model->getModel()->item(j, columns);
+
+             //Returns the model index of the standard item
+            QModelIndex modelIndex = newItem->index();
+
+            addToCartButton = addWidgets[j]->getButton();
+            addToCartButton->setAccessibleName(QString::number(j));
+            addWidget->getSpinBox()->setAccessibleName(QString::number(j));
+
+
+             //Adds a widget in the cell of the model index
+            addWidget->setButtonMaxSize(40, 40);
+            table->setIndexWidget(modelIndex, addWidgets[j]);*/
+        }
+    }
+
+    qDebug() << "Empty Cart Slot: " << cartDB.size();
 }
 

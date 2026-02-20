@@ -26,6 +26,7 @@ public slots:
     void test();
     void add();
     void hideSpinBox(QString value);
+    void resetSpinBox();
 
 private:
     QPushButton* addButton;

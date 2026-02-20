@@ -26,6 +26,7 @@ public slots:
   void testSlot();
   void cartProcess();
   void updateCart();
+  void emptyCart();
 
 private:
   QGridLayout *layout;
@@ -55,6 +56,7 @@ private:
 
   BookDelegate* bookDelegate;
 
+  std::vector<std::string> columnNames;
   std::vector<std::vector<std::string>> cartDB;
 
   CartWindow* cartWin;

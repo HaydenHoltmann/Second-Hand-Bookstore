@@ -7,6 +7,7 @@
 class QTableView;
 class QPushButton;
 class CartModel;
+class QMessageBox;
 
 class CartWindow : public QMainWindow
 {
@@ -15,9 +16,11 @@ public:
     explicit CartWindow(QWidget* parent = nullptr);
 
 signals:
+    void emptyPressed();
 
 public slots:
     void updateTable();
+    void emptyTheCart();
 
 private:
     QTableView* cartTable;
@@ -25,6 +28,8 @@ private:
     QPushButton* buyButton;
 
     CartModel* model;
+
+    QMessageBox* emptyCartMessage;
 };
 
 #endif // CARTWINDOW_H

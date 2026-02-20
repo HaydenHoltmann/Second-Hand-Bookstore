@@ -16,3 +16,4 @@ CMakeLists.txt.user
 log.txt
 books_no_records.sqlite
 book_no_table.sqlite
+books.sqlite

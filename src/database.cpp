@@ -6,7 +6,7 @@ Database::Database()
     //Terminal
     //dbName = "books.sqlite";
     //Qt Creator
-    dbName = "../../books.sqlite";
+    dbName = "../../books_test.sqlite";
 }
 
 Database::~Database() { }
@@ -84,6 +84,18 @@ std::vector<std::vector<std::string>> Database::getDatabase()
     return dbVector;
 }
 
+// Callback function repeats for each record
+int Database::callback(void *notUsed, int argc, char **argv, char **azColName)
+{
+    // argc = 11, argv = 11 values, azColName = 11 headers
+    for (int i = 0; i < argc; i++)
+    {
+        std::cout << azColName[i] << ": " << argv[i] << std::endl;
+    }
+
+    return 0;
+}
+
 void Database::outputDatabase()
 {
     if(!dbVector.empty())
@@ -106,4 +118,52 @@ void Database::outputDatabase()
 std::vector<std::string> Database::getColumns()
 {
     return dbColumns;
+}
+
+void Database::removeRecord(int recordID)
+{
+    sqlite3* db;
+
+    int exit = sqlite3_open(dbName, &db);
+
+    if(exit != SQLITE_OK)
+    {
+        //Handle Error
+    }
+
+
+    //books is backed up
+    std::string sql1 = "DELETE FROM inventory \
+                        WHERE book_id=" + std::to_string(recordID) + ";";
+
+    std::string sql2 = "SELECT * FROM inventory LIMIT 5;";
+
+
+    exit = sqlite3_exec(db, sql1.c_str(), NULL, 0, NULL);
+    exit = sqlite3_exec(db, sql2.c_str(), callback, NULL, NULL);
+
+}
+
+void Database::updateRecord(int recordID)
+{
+    sqlite3* db;
+
+    int exit = sqlite3_open(dbName, &db);
+
+    if(exit != SQLITE_OK)
+    {
+        //Handle Error
+    }
+
+
+    //books is backed up
+    std::string sql1 = "UPDATE inventory \
+                        SET book_name='The Silent River' \
+                        WHERE book_id=1;";
+
+    std::string sql2 = "SELECT * FROM inventory LIMIT 5;";
+
+
+    exit = sqlite3_exec(db, sql1.c_str(), NULL, 0, NULL);
+    exit = sqlite3_exec(db, sql2.c_str(), callback, NULL, NULL);
 }

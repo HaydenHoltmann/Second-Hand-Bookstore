@@ -3,7 +3,6 @@
 #include "bookmodel.h"
 #include <QGridLayout>
 #include <QPushButton>
-#include "database.h"
 #include <QModelIndex>
 #include <QDebug>
 #include <QFile>
@@ -81,7 +80,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
       std::cout << "File failed to open." << std::endl;
   }
 
-  Database db;
   model = BookModel::getInstance();
 
   model->setModel(db.getColumns(), db.getDatabase());
@@ -183,6 +181,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   }
 
   connect(cartWin, SIGNAL(emptyPressed()), this, SLOT(emptyCart()));
+  connect(cartWin, SIGNAL(purchased()), this, SLOT(makePurchase()));
 
 }
 
@@ -378,5 +377,14 @@ void MainWindow::emptyCart()
     }
 
     qDebug() << "Empty Cart Slot: " << cartDB.size();
+}
+
+void MainWindow::makePurchase()
+{
+    //TODO: Remove record from database
+    //TODO: Update the database
+    //TODO: Update the model
+    //TODO: Update the view
+    qDebug() << "Purchase Made!";
 }
 

@@ -6,6 +6,7 @@
 #include <QDebug>
 #include <QMessageBox>
 #include <QLabel>
+#include "bookdelegate.h"
 
 CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 {
@@ -42,6 +43,7 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 
     //Signals and Slots-------
     connect(emptyCartButton, SIGNAL(clicked(bool)), this, SLOT(emptyTheCart()));
+    connect(buyButton, SIGNAL(clicked(bool)), this, SLOT(processPurchase()));
 
 }
 
@@ -57,7 +59,7 @@ void CartWindow::updateTable()
 
 void CartWindow::emptyTheCart()
 {
-    emptyCartMessage = new QMessageBox(this);
+    QMessageBox* emptyCartMessage = new QMessageBox(this);
     emptyCartMessage->setText("Are you sure you want to empty the cart?");
     emptyCartMessage->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
 
@@ -67,4 +69,16 @@ void CartWindow::emptyTheCart()
         emit emptyPressed();
     }
 
+}
+
+void CartWindow::processPurchase()
+{
+    QMessageBox* buyCartMessage = new QMessageBox(this);
+    buyCartMessage->setText("Are you sure you want to make this purchase?");
+    buyCartMessage->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+
+    if(buyCartMessage->exec() == QMessageBox::Yes)
+    {
+      emit purchased();
+    }
 }

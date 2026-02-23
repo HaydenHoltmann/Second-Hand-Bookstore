@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QList>
+#include "database.h"
 
 class QGridLayout;
 class QPushButton;
@@ -27,8 +28,11 @@ public slots:
   void cartProcess();
   void updateCart();
   void emptyCart();
+  void makePurchase();
 
 private:
+  Database db;
+
   QGridLayout *layout;
   QPushButton *testButton;
   QTableView* table;

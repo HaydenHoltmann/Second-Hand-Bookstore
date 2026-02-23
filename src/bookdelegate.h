@@ -9,6 +9,8 @@ class BookDelegate : public QStyledItemDelegate
     Q_OBJECT
 public:
     BookDelegate();
+
+public slots:
 };
 
 #endif // BOOKDELEGATE_H

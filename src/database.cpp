@@ -85,12 +85,17 @@ std::vector<std::vector<std::string>> Database::getDatabase()
 }
 
 // Callback function repeats for each record
-int Database::callback(void *notUsed, int argc, char **argv, char **azColName)
+int Database::callback(void* returnValue, int argc, char** argv, char** columnName)
 {
-    // argc = 11, argv = 11 values, azColName = 11 headers
+    int* count = static_cast<int*>(returnValue);
+
+    // argc = 11, argv = 11 values, columnName = 11 headers
     for (int i = 0; i < argc; i++)
     {
-        std::cout << azColName[i] << ": " << argv[i] << std::endl;
+        //std::cout << columnName[i] << ": " << argv[i] << std::endl;
+        //std::cout << std::endl;
+
+        *count = atoi(argv[i]);
     }
 
     return 0;
@@ -120,7 +125,7 @@ std::vector<std::string> Database::getColumns()
     return dbColumns;
 }
 
-void Database::removeRecord(int recordID)
+void Database::removeRecords(std::vector<std::string> recordIDs)
 {
     sqlite3* db;
 
@@ -129,41 +134,126 @@ void Database::removeRecord(int recordID)
     if(exit != SQLITE_OK)
     {
         //Handle Error
+        std::cerr << "Failed to open DB. (" << exit << ")" << std::endl;
     }
 
+    // Sort recordIDs from biggest to smallest-------
+    std::vector<std::string> sortedIDs;
+    int max = std::stoi(recordIDs[0]);
+    int index = 0;
 
-    //books is backed up
-    std::string sql1 = "DELETE FROM inventory \
-                        WHERE book_id=" + std::to_string(recordID) + ";";
+    while (recordIDs.size() > 0) {
+        for (int i = 0; i < recordIDs.size(); i++) {
+            if (std::stoi(recordIDs[i]) > max) {
+                max = std::stoi(recordIDs[i]);
+                index = i;
+            }
+        }
 
-    std::string sql2 = "SELECT * FROM inventory LIMIT 5;";
+        sortedIDs.push_back(std::to_string(max));
+        recordIDs.erase(recordIDs.begin() + index);
+        max = std::stoi(recordIDs[0]);
+        index = 0;
+    }
 
+    // NOTE: books is backed up
 
-    exit = sqlite3_exec(db, sql1.c_str(), NULL, 0, NULL);
-    exit = sqlite3_exec(db, sql2.c_str(), callback, NULL, NULL);
+    //Delete recordID books from DB-------
+    for (int k = 0; k < sortedIDs.size(); k++) {
+        std::string sql = "DELETE FROM inventory \
+                           WHERE book_id="
+                          + sortedIDs[k] + ";";
 
+        exit = sqlite3_exec(db, sql.c_str(), NULL, 0, NULL);
+    }
+
+    //Refresh book_id after the final record is removed-------
+    int lastIndexID = std::stoi(sortedIDs[sortedIDs.size() - 1]);
+    refreshDatabaseID(std::to_string(lastIndexID));
 }
 
-void Database::updateRecord(int recordID)
+void Database::updateRecord(std::string recordID)
 {
     sqlite3* db;
 
     int exit = sqlite3_open(dbName, &db);
 
-    if(exit != SQLITE_OK)
-    {
-        //Handle Error
+    if (exit != SQLITE_OK) {
+        // Handle Error
     }
 
-
-    //books is backed up
+    // books is backed up
     std::string sql1 = "UPDATE inventory \
                         SET book_name='The Silent River' \
                         WHERE book_id=1;";
 
     std::string sql2 = "SELECT * FROM inventory LIMIT 5;";
 
-
-    exit = sqlite3_exec(db, sql1.c_str(), NULL, 0, NULL);
+    //exit = sqlite3_exec(db, sql1.c_str(), NULL, 0, NULL);
     exit = sqlite3_exec(db, sql2.c_str(), callback, NULL, NULL);
+}
+
+void Database::refreshDatabaseID(std::string lastOrderedID)
+{
+    std::vector<std::string> bookNames;
+
+    sqlite3* db;
+    sqlite3_stmt* statement;
+    const char* tail;
+
+    //Open connection to db
+    int exit = sqlite3_open(dbName, &db);
+
+    if (exit != SQLITE_OK) {
+        //Handle Error
+        std::cerr << "DB failed to open (" << exit << ")" << std::endl;
+    }
+
+    std::string sql = "SELECT * FROM inventory";
+
+    exit = sqlite3_prepare_v2(db, sql.c_str(), sql.size(), &statement, &tail);
+
+    if (exit != SQLITE_OK) {
+        //Handle Error
+        std::cerr << "Statement failed to prepare (" << exit << ")" << std::endl;
+    }
+
+    exit = sqlite3_step(statement);
+
+    //Get book names(Books have already been removed)-------
+    while (exit == SQLITE_ROW) {
+        bookNames.push_back(
+            std::string(reinterpret_cast<const char*>(sqlite3_column_text(statement, 1))));
+
+        exit = sqlite3_step(statement);
+    }
+
+    //Reset all the book ids-------
+    for (int i = 0; i < bookNames.size(); i++) {
+        sql = "UPDATE inventory \
+            SET book_id="
+              + std::to_string(i + 1) + " \
+            WHERE book_name='"
+              + bookNames[i] + "';";
+
+        exit = sqlite3_exec(db, sql.c_str(), NULL, 0, NULL);
+    }
+}
+
+int Database::getRows()
+{
+    int rows = 0;
+    sqlite3* db;
+
+    int exit = sqlite3_open(dbName, &db);
+
+    if (exit != SQLITE_OK) {
+        //Handle Error
+    }
+
+    std::string sql = "SELECT COUNT(*) FROM inventory";
+
+    exit = sqlite3_exec(db, sql.c_str(), callback, &rows, NULL);
+
+    return rows;
 }

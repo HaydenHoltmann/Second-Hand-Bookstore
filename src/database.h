@@ -11,12 +11,14 @@ public:
     Database();
     ~Database();
     std::vector<std::vector<std::string>> getDatabase();
-    static int callback(void* notUsed, int argc, char** argv, char** azColName);
+    static int callback(void* returnValue, int argc, char** argv, char** azColName);
     void outputDatabase();
     std::vector<std::string> getColumns();
     void setDatabase(std::vector<std::vector<std::string>> database);
-    void removeRecord(int recordID);
-    void updateRecord(int recordID);
+    void removeRecords(std::vector<std::string> recordIDs);
+    void updateRecord(std::string recordID);
+    void refreshDatabaseID(std::string lastOrderedID);
+    int getRows();
 
 private:
     const char* dbName;

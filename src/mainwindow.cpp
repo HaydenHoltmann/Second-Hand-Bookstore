@@ -7,6 +7,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QModelIndex>
+#include <QModelIndexList>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStatusBar>
@@ -190,14 +191,24 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   //Add Window
   connect(newBookButton, SIGNAL(clicked(bool)), addWin, SLOT(show()));
   connect(addWin, SIGNAL(recordAdded()), this, SLOT(addBook()));
+
+  //Edit Window
+  connect(editButton, SIGNAL(clicked(bool)), editWin, SLOT(show()));
+  connect(editButton, SIGNAL(clicked(bool)), this, SLOT(setEditWinFields()));
 }
 
 MainWindow::~MainWindow() {}
 
 void MainWindow::testSlot()
 {
-    qDebug() << "This button works";
-    buttonList.at(0)->setStyleSheet("QPushButton {background-color: white}");
+    qDebug() << "Test slot activated";
+    QModelIndexList list = table->selectionModel()->selectedIndexes();
+
+    qDebug() << "List size: " << list.size();
+
+    for (int i = 0; i < list.size(); i++) {
+        qDebug() << list[i].data().toString();
+    }
 }
 
 void MainWindow::cartProcess()
@@ -399,9 +410,23 @@ void MainWindow::addBook()
 {
     QStringList record = addWin->getRecord();
 
-    qDebug() << "Record Contents: ";
+    std::vector<std::string> recordVector;
 
     for (int i = 0; i < record.size(); i++) {
-        qDebug() << record.at(i);
+        recordVector.push_back(record[i].toStdString());
     }
+
+    db.addRecord(recordVector);
+}
+
+void MainWindow::setEditWinFields()
+{
+    QModelIndexList list = table->selectionModel()->selectedIndexes();
+    QStringList selected;
+
+    for (int i = 0; i < list.size() - 1; i++) {
+        selected.push_back(list[i].data().toString());
+    }
+
+    editWin->setInputLayoutFields(selected);
 }

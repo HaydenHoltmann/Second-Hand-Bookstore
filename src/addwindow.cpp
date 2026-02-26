@@ -13,6 +13,7 @@ AddWindow::AddWindow(QWidget *parent)
     inputWidget = new InputLayout;
 
     inputWidget->setMinimumWidth(500);
+    inputWidget->setMainButton(InputLayout::ADD);
 
     //This window-------
     this->setCentralWidget(inputWidget);

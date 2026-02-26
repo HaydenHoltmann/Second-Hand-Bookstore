@@ -260,10 +260,12 @@ int Database::getRows()
 
 void Database::addRecord(std::vector<std::string> record)
 {
+    std::cout << "Add Record is running..." << std::endl;
+
     sqlite3* db;
 
     int exit = sqlite3_open(dbName, &db);
-    int newBookID = 0;
+    int newBookID = getRows() + 1;
 
     if (exit != SQLITE_OK) {
         //Handle Error
@@ -271,8 +273,8 @@ void Database::addRecord(std::vector<std::string> record)
 
     if (record.size() == 10) {
         std::string sql = "INSERT INTO inventory \
-                      VALUES ('"
-                          + std::to_string(newBookID) + "', '" + record[0] + "', '" + record[1]
+                      VALUES ("
+                          + std::to_string(newBookID) + ", '" + record[0] + "', '" + record[1]
                           + "', '" + record[2] + "', '" + record[3] + "', '" + record[4] + "', '"
                           + record[5] + "', '" + record[6] + "', " + record[7] + ", " + record[8]
                           + ", '" + record[9] + "');";

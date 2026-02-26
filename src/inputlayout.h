@@ -2,6 +2,7 @@
 #define INPUTLAYOUT_H
 
 #include <QObject>
+#include <QStringList>
 #include <QWidget>
 
 class QVBoxLayout;
@@ -12,6 +13,7 @@ class QSpinBox;
 class QDateEdit;
 class QPushButton;
 class QMessageBox;
+class QDoubleSpinBox;
 
 class InputLayout : public QWidget
 {
@@ -19,6 +21,11 @@ class InputLayout : public QWidget
 public:
     explicit InputLayout(QWidget *parent = nullptr);
     QStringList getRecord();
+
+    enum buttonType { ADD = 0, EDIT = 1 };
+
+    void setMainButton(buttonType type);
+    void setFields(QStringList fields);
 
 public slots:
     void addBook();
@@ -38,7 +45,7 @@ private:
 
     //Spin Boxes
     QSpinBox *quantityBox;
-    QSpinBox *priceBox;
+    QDoubleSpinBox *priceBox;
 
     //Combo Boxes
     QComboBox *conditionBox;
@@ -61,6 +68,7 @@ private:
 
     //Buttons
     QPushButton *addButton;
+    QPushButton *editButton;
 
     //Message Boxes
     QMessageBox *emptyWarningMessage;

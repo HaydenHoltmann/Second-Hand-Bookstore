@@ -1,6 +1,6 @@
-//#include <QApplication>
-//#include "mainwindow.h"
-#include "database.h"
+#include <QApplication>
+#include "mainwindow.h"
+//#include "database.h"
 // #include "bookmodel.h"
 // #include <iostream>
 #include <string>
@@ -8,13 +8,13 @@
 
 int main(int argc, char* argv[])
 {
-    //QApplication a(argc, argv);
+    QApplication a(argc, argv);
 
-    /*MainWindow w;
+    MainWindow w;
     w.setWindowState(Qt::WindowMaximized);
-    w.show();*/
+    w.show();
 
-    Database d1;
+    //Database d1;
 
     //d1.getDatabase();
 
@@ -42,8 +42,8 @@ int main(int argc, char* argv[])
     record.push_back("1");
     record.push_back("great");
 
-    d1.addRecord(record);
+    //d1.addRecord(record);
 
-    //return a.exec();
-    return 0;
+    return a.exec();
+    //return 0;
 }

@@ -1,6 +1,8 @@
 #include "inputlayout.h"
 #include <QComboBox>
 #include <QDateEdit>
+#include <QDebug>
+#include <QDoubleSpinBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -23,7 +25,7 @@ InputLayout::InputLayout(QWidget *parent)
 
     //Spin Boxes
     quantityBox = new QSpinBox;
-    priceBox = new QSpinBox;
+    priceBox = new QDoubleSpinBox;
 
     //Combo Boxes
     conditionBox = new QComboBox;
@@ -39,7 +41,7 @@ InputLayout::InputLayout(QWidget *parent)
     //Date Edit
     publishDateEdit = new QDateEdit(QDate::currentDate());
 
-    publishDateEdit->setDisplayFormat("dd/MM/yyyy");
+    publishDateEdit->setDisplayFormat("yyyy-MM-dd");
 
     //Labels
     bookIDLabel = new QLabel();
@@ -56,6 +58,7 @@ InputLayout::InputLayout(QWidget *parent)
 
     //Buttons
     addButton = new QPushButton("Add");
+    editButton = new QPushButton("Change");
 
     layout->addWidget(bookIDLabel);
     layout->addWidget(nameLabel);
@@ -78,7 +81,6 @@ InputLayout::InputLayout(QWidget *parent)
     layout->addWidget(quantityBox);
     layout->addWidget(conditionLabel);
     layout->addWidget(conditionBox);
-    layout->addWidget(addButton);
 
     //This window-------
     this->setLayout(layout);
@@ -90,6 +92,37 @@ InputLayout::InputLayout(QWidget *parent)
 QStringList InputLayout::getRecord()
 {
     return record;
+}
+
+void InputLayout::setMainButton(buttonType type)
+{
+    if (type == ADD) {
+        layout->addWidget(addButton);
+    } else if (type == EDIT) {
+        layout->addWidget(editButton);
+    }
+}
+
+void InputLayout::setFields(QStringList fields)
+{
+    if (fields.size() == 11) {
+        bookIDLabel->setText(QString("Book ID: %0").arg(fields[0]));
+        nameEdit->setText(fields[1]);
+        authorEdit->setText(fields[2]);
+
+        QStringList date = fields[3].split("-");
+        publishDateEdit->setDate(QDate(date[0].toInt(), date[1].toInt(), date[2].toInt()));
+
+        publisherEdit->setText(fields[4]);
+        genreEdit->setText(fields[5]);
+        isbnEdit->setText(fields[6]);
+        isbn13Edit->setText(fields[7]);
+
+        priceBox->setValue(fields[8].toDouble());
+        quantityBox->setValue(fields[9].toInt());
+
+        conditionBox->setCurrentText(fields[10]);
+    }
 }
 
 void InputLayout::addBook()
@@ -120,6 +153,19 @@ void InputLayout::addBook()
             record.append(conditionBox->currentText());
 
             emit recordAdded();
+
+            nameEdit->clear();
+            authorEdit->clear();
+            publishDateEdit->setDate(QDate::currentDate());
+            publisherEdit->clear();
+            genreEdit->clear();
+            isbnEdit->clear();
+            isbn13Edit->clear();
+            priceBox->setValue(0);
+            quantityBox->setValue(0);
+            conditionBox->setCurrentIndex(0);
+
+            //TODO: Add successfully added message, but get confirmation from the db or model of changes
         }
     }
 }

@@ -32,6 +32,7 @@ public slots:
   void emptyCart();
   void makePurchase();
   void addBook();
+  void setEditWinFields();
 
   private:
   Database db;

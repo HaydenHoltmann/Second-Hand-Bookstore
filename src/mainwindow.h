@@ -15,6 +15,8 @@ class BookModel;
 class CartAddWidget;
 class BookDelegate;
 class CartWindow;
+class AddWindow;
+class EditWindow;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
@@ -29,8 +31,9 @@ public slots:
   void updateCart();
   void emptyCart();
   void makePurchase();
+  void addBook();
 
-private:
+  private:
   Database db;
 
   QGridLayout *layout;
@@ -64,7 +67,7 @@ private:
   std::vector<std::vector<std::string>> cartDB;
 
   CartWindow* cartWin;
-
-
+  AddWindow* addWin;
+  EditWindow* editWin;
 };
 #endif // MAINWINDOW_H

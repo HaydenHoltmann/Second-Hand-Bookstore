@@ -257,3 +257,26 @@ int Database::getRows()
 
     return rows;
 }
+
+void Database::addRecord(std::vector<std::string> record)
+{
+    sqlite3* db;
+
+    int exit = sqlite3_open(dbName, &db);
+    int newBookID = 0;
+
+    if (exit != SQLITE_OK) {
+        //Handle Error
+    }
+
+    if (record.size() == 10) {
+        std::string sql = "INSERT INTO inventory \
+                      VALUES ('"
+                          + std::to_string(newBookID) + "', '" + record[0] + "', '" + record[1]
+                          + "', '" + record[2] + "', '" + record[3] + "', '" + record[4] + "', '"
+                          + record[5] + "', '" + record[6] + "', " + record[7] + ", " + record[8]
+                          + ", '" + record[9] + "');";
+
+        exit = sqlite3_exec(db, sql.c_str(), NULL, 0, NULL);
+    }
+}

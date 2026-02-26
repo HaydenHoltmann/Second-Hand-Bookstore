@@ -48,6 +48,9 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/cartmodel.h src/cartmodel.cpp
         src/cartdelegate.h src/cartdelegate.cpp
         src/cartwindow.h src/cartwindow.cpp
+        src/inputlayout.h src/inputlayout.cpp
+        src/addwindow.h src/addwindow.cpp
+        src/editwindow.h src/editwindow.cpp
     )
   # Define target properties for Android with Qt 6 as:
   #    set_property(TARGET Second_Hand_Book_Store APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

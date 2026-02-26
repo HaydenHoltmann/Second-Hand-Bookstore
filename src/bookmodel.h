@@ -2,8 +2,11 @@
 #define BOOKMODEL_H
 
 #include <QObject>
-#include <vector>
 #include <QStandardItemModel>
+#include <QStringList>
+#include <vector>
+
+class QStandardItem;
 
 class BookModel
 {
@@ -13,6 +16,7 @@ public:
     static BookModel* getInstance();
     void setTestValue(std::string val);
     std::string getTestValue();
+    void addRecord(QStringList record);
 
     BookModel(const BookModel&) = delete;
     BookModel& operator=(const BookModel&) = delete;

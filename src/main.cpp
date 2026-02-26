@@ -1,5 +1,5 @@
-//#include "mainwindow.h"
 //#include <QApplication>
+//#include "mainwindow.h"
 #include "database.h"
 // #include "bookmodel.h"
 // #include <iostream>
@@ -28,7 +28,21 @@ int main(int argc, char* argv[])
     testIDs.push_back("34");
     testIDs.push_back("1");
 
-    d1.removeRecords(testIDs);
+    //d1.removeRecords(testIDs);
+    std::vector<std::string> record;
+
+    record.push_back("Harry Potter");
+    record.push_back("JK Rowling");
+    record.push_back("2001-02-11");
+    record.push_back("Penguin");
+    record.push_back("Fantasy");
+    record.push_back("77484797249");
+    record.push_back("7248742749274747");
+    record.push_back("20.00");
+    record.push_back("1");
+    record.push_back("great");
+
+    d1.addRecord(record);
 
     //return a.exec();
     return 0;

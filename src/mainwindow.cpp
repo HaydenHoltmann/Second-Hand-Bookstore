@@ -1,24 +1,27 @@
 #include "mainwindow.h"
-#include <QTableView>
-#include "bookmodel.h"
-#include <QGridLayout>
-#include <QPushButton>
-#include <QModelIndex>
 #include <QDebug>
 #include <QFile>
-#include <QIcon>
-#include <QLineEdit>
-#include <QToolBar>
-#include <QLabel>
-#include <QStatusBar>
+#include <QGridLayout>
 #include <QHeaderView>
+#include <QIcon>
+#include <QLabel>
+#include <QLineEdit>
+#include <QModelIndex>
+#include <QPushButton>
 #include <QSpinBox>
-#include "cartaddwidget.h"
-#include "cartwindow.h"
-#include "bookdelegate.h"
-#include <vector>
-#include "cartdelegate.h"
+#include <QStatusBar>
 #include <QString>
+#include <QStringList>
+#include <QTableView>
+#include <QToolBar>
+#include "addwindow.h"
+#include "bookdelegate.h"
+#include "bookmodel.h"
+#include "cartaddwidget.h"
+#include "cartdelegate.h"
+#include "cartwindow.h"
+#include "editwindow.h"
+#include <vector>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 //Widgets-------
@@ -42,10 +45,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   QWidget* spacer = new QWidget;
 
+  //Windows-------
   cartWin = new CartWindow(this);
+  addWin = new AddWindow(this);
+  editWin = new EditWindow(this);
 
-
-//ToolBars-------
+  //ToolBars-------
   QToolBar* sideBar = new QToolBar;
   QToolBar* topBar = new QToolBar;
 
@@ -149,8 +154,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     cartDB.push_back(std::vector<std::string>());
   }
 
-
-//Window-------
+  //This Window-------
   this->addToolBar(Qt::RightToolBarArea, sideBar);
   this->addToolBar(Qt::TopToolBarArea, topBar);
 
@@ -183,6 +187,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   connect(cartWin, SIGNAL(emptyPressed()), this, SLOT(emptyCart()));
   connect(cartWin, SIGNAL(purchased()), this, SLOT(makePurchase()));
 
+  //Add Window
+  connect(newBookButton, SIGNAL(clicked(bool)), addWin, SLOT(show()));
+  connect(addWin, SIGNAL(recordAdded()), this, SLOT(addBook()));
 }
 
 MainWindow::~MainWindow() {}
@@ -388,3 +395,13 @@ void MainWindow::makePurchase()
     qDebug() << "Purchase Made!";
 }
 
+void MainWindow::addBook()
+{
+    QStringList record = addWin->getRecord();
+
+    qDebug() << "Record Contents: ";
+
+    for (int i = 0; i < record.size(); i++) {
+        qDebug() << record.at(i);
+    }
+}

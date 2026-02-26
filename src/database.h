@@ -19,6 +19,7 @@ public:
     void updateRecord(std::string recordID);
     void refreshDatabaseID(std::string lastOrderedID);
     int getRows();
+    void addRecord(std::vector<std::string> record);
 
 private:
     const char* dbName;

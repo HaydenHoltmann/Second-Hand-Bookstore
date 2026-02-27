@@ -5,6 +5,8 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <vector>
+
 class QVBoxLayout;
 class QLineEdit;
 class QLabel;
@@ -21,6 +23,7 @@ class InputLayout : public QWidget
 public:
     explicit InputLayout(QWidget *parent = nullptr);
     QStringList getRecord();
+    QString getBookID();
 
     enum buttonType { ADD = 0, EDIT = 1 };
 
@@ -29,8 +32,11 @@ public:
 
 public slots:
     void addBook();
+    void changeBook();
+    void changesMade();
 signals:
     void recordAdded();
+    void recordChanged();
 
 private:
     QVBoxLayout *layout;
@@ -73,8 +79,13 @@ private:
     //Message Boxes
     QMessageBox *emptyWarningMessage;
     QMessageBox *sureMessage;
+    QMessageBox *noChanges;
 
     QStringList record;
+    QStringList updateList;
+    QString bookID;
+
+    bool changes;
 };
 
 #endif // INPUTLAYOUT_H

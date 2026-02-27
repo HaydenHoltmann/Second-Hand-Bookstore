@@ -14,6 +14,11 @@ InputLayout::InputLayout(QWidget *parent)
     : QWidget{parent}
 {
     layout = new QVBoxLayout;
+    changes = false;
+
+    updateList.push_back(QString());
+    updateList.push_back(QString());
+    updateList.push_back(QString());
 
     //Line Edits
     nameEdit = new QLineEdit();
@@ -82,16 +87,46 @@ InputLayout::InputLayout(QWidget *parent)
     layout->addWidget(conditionLabel);
     layout->addWidget(conditionBox);
 
+    //Object Names
+    nameEdit->setObjectName("book_name");
+    authorEdit->setObjectName("book_author");
+    publisherEdit->setObjectName("book_publisher");
+    genreEdit->setObjectName("book_genre");
+    isbnEdit->setObjectName("book_isbn");
+    isbn13Edit->setObjectName("book_isbn_13");
+    quantityBox->setObjectName("book_quantity");
+    priceBox->setObjectName("book_price");
+    conditionBox->setObjectName("book_condition");
+    publishDateEdit->setObjectName("book_publish_date");
+
     //This window-------
     this->setLayout(layout);
 
     //Signals and Slots-------
     connect(addButton, SIGNAL(clicked(bool)), this, SLOT(addBook()));
+    connect(editButton, SIGNAL(clicked(bool)), this, SLOT(changeBook()));
+
+    connect(nameEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
+    connect(authorEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
+    connect(publisherEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
+    connect(genreEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
+    connect(isbnEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
+    connect(isbn13Edit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
+
+    connect(quantityBox, SIGNAL(editingFinished()), this, SLOT(changesMade()));
+    connect(priceBox, SIGNAL(editingFinished()), this, SLOT(changesMade()));
+    connect(conditionBox, SIGNAL(activated(int)), this, SLOT(changesMade()));
+    connect(publishDateEdit, SIGNAL(editingFinished()), this, SLOT(changesMade()));
 }
 
 QStringList InputLayout::getRecord()
 {
     return record;
+}
+
+QString InputLayout::getBookID()
+{
+    return bookID;
 }
 
 void InputLayout::setMainButton(buttonType type)
@@ -141,6 +176,8 @@ void InputLayout::addBook()
 
             emptyWarningMessage->show();
         } else {
+            record.clear();
+
             record.append(nameEdit->text());
             record.append(authorEdit->text());
             record.append(publishDateEdit->text());
@@ -164,8 +201,56 @@ void InputLayout::addBook()
             priceBox->setValue(0);
             quantityBox->setValue(0);
             conditionBox->setCurrentIndex(0);
-
-            //TODO: Add successfully added message, but get confirmation from the db or model of changes
         }
     }
+}
+
+void InputLayout::changeBook()
+{
+    if (changes == false) {
+        noChanges = new QMessageBox(this);
+
+        noChanges->setText("No changes were made to this book.");
+        noChanges->setStandardButtons(QMessageBox::Ok);
+
+        noChanges->show();
+    } else {
+        sureMessage = new QMessageBox(this);
+
+        sureMessage->setText("Are you sure you want to make these changes?");
+        sureMessage->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+
+        if (sureMessage->exec() == QMessageBox::Yes) {
+            if (nameEdit->text() == "" || authorEdit->text() == "" || priceBox->value() == 0
+                || quantityBox->value() == 0) {
+                emptyWarningMessage = new QMessageBox(this);
+                emptyWarningMessage->setText("You left some important fields empty.");
+                emptyWarningMessage->setStandardButtons(QMessageBox::Ok);
+
+                emptyWarningMessage->show();
+            } else {
+                record.clear();
+
+                bookID = bookIDLabel->text().at(bookIDLabel->text().size() - 1);
+
+                record.append(nameEdit->text());
+                record.append(authorEdit->text());
+                record.append(publishDateEdit->text());
+                record.append(publisherEdit->text());
+                record.append(genreEdit->text());
+                record.append(isbnEdit->text());
+                record.append(isbn13Edit->text());
+                record.append(priceBox->text());
+                record.append(quantityBox->text());
+                record.append(conditionBox->currentText());
+
+                emit recordChanged();
+            }
+        }
+    }
+}
+
+void InputLayout::changesMade()
+{
+    changes = true;
 }

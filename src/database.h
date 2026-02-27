@@ -16,10 +16,12 @@ public:
     std::vector<std::string> getColumns();
     void setDatabase(std::vector<std::vector<std::string>> database);
     void removeRecords(std::vector<std::string> recordIDs);
-    void updateRecord(std::string recordID);
+    int updateRecord(std::string recordID, std::vector<std::string> record);
     void refreshDatabaseID(std::string lastOrderedID);
     int getRows();
     void addRecord(std::vector<std::string> record);
+
+    enum errorCodes { OK = 0 };
 
 private:
     const char* dbName;

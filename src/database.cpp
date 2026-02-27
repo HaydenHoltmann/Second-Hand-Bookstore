@@ -172,25 +172,29 @@ void Database::removeRecords(std::vector<std::string> recordIDs)
     refreshDatabaseID(std::to_string(lastIndexID));
 }
 
-void Database::updateRecord(std::string recordID)
+int Database::updateRecord(std::string recordID, std::vector<std::string> record)
 {
     sqlite3* db;
 
     int exit = sqlite3_open(dbName, &db);
 
     if (exit != SQLITE_OK) {
-        // Handle Error
+        //Handle Error
     }
 
-    // books is backed up
-    std::string sql1 = "UPDATE inventory \
-                        SET book_name='The Silent River' \
-                        WHERE book_id=1;";
+    std::string sql = "UPDATE inventory \
+SET book_name = '" + record[0]
+                      + "', book_author = '" + record[1] + "', book_publish_date = '" + record[2]
+                      + "', book_publisher = '" + record[3] + "', book_genre = '" + record[4]
+                      + "', book_isbn = '" + record[5] + "', book_isbn_13 = '" + record[6]
+                      + "', book_price = '" + record[7] + "', book_quantity = " + record[8]
+                      + ", book_condition = '" + record[9] + "' \
+WHERE book_id = " + recordID
+                      + ";";
 
-    std::string sql2 = "SELECT * FROM inventory LIMIT 5;";
+    exit = sqlite3_exec(db, sql.c_str(), NULL, 0, NULL);
 
-    //exit = sqlite3_exec(db, sql1.c_str(), NULL, 0, NULL);
-    exit = sqlite3_exec(db, sql2.c_str(), callback, NULL, NULL);
+    return exit;
 }
 
 void Database::refreshDatabaseID(std::string lastOrderedID)

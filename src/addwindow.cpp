@@ -6,6 +6,8 @@
 #include <QToolBar>
 #include "inputlayout.h"
 
+//TODO: When book is added, update the model
+
 AddWindow::AddWindow(QWidget *parent)
     : QMainWindow{parent}
 {

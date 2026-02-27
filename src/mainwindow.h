@@ -33,6 +33,7 @@ public slots:
   void makePurchase();
   void addBook();
   void setEditWinFields();
+  void changeRecord();
 
   private:
   Database db;

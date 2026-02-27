@@ -6,6 +6,7 @@
 #include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QModelIndex>
 #include <QModelIndexList>
 #include <QPushButton>
@@ -72,7 +73,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
 
   bookDelegate = new BookDelegate;
-  //TODO: update book model using the book delegate. Make sure to update book_id, because if a book goes out of stock, all the books will need to be moved up one space
 
 //TableView-------
   QFile style("stylesheets.qss");
@@ -140,7 +140,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
       //connect(addWidget, SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
   }
 
-//TODO: Set cart amount. For now putting it at 0.00, but it could be left off at something else
   double total = 0.00;
   cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(total, 'f', 2)));
 
@@ -195,6 +194,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   //Edit Window
   connect(editButton, SIGNAL(clicked(bool)), editWin, SLOT(show()));
   connect(editButton, SIGNAL(clicked(bool)), this, SLOT(setEditWinFields()));
+  connect(editWin, SIGNAL(recordChanged()), this, SLOT(changeRecord()));
 }
 
 MainWindow::~MainWindow() {}
@@ -235,13 +235,12 @@ void MainWindow::cartProcess()
     //Set spinbox max here, because here we have access to the quantity value in the model
     itemQuantity->setMaximum(quantValue);
 
-    //TODO: Update cartAmountLabel to show value of current cart-------
 
 }
 
 void MainWindow::updateCart()
 {
-    //TODO: BUG: Every time I add a book, it adds the headers again
+    //TODO: BUG: Every time I add a book to the cart, it adds the headers again
     //Makes changes to the model
     CartDelegate* cartDel = CartDelegate::getInstance();
 
@@ -429,4 +428,35 @@ void MainWindow::setEditWinFields()
     }
 
     editWin->setInputLayoutFields(selected);
+}
+
+void MainWindow::changeRecord()
+{
+    QStringList record = editWin->getRecord();
+    QString bookID = editWin->getBookID();
+
+    std::vector<std::string> recordVector;
+
+    for (int i = 0; i < record.size(); i++) {
+        recordVector.push_back(record[i].toStdString());
+    }
+
+    int exit = db.updateRecord(bookID.toStdString(), recordVector);
+
+    if (exit == Database::OK) {
+        QMessageBox* successfulBox = new QMessageBox(editWin);
+
+        successfulBox->setText("The book was update successfully.");
+        successfulBox->setStandardButtons(QMessageBox::Ok);
+
+        successfulBox->show();
+    } else {
+        QMessageBox* problemBox = new QMessageBox(editWin);
+
+        problemBox->setText("There was an issue updating the book record (" + QString::number(exit)
+                            + ").");
+        problemBox->setStandardButtons(QMessageBox::Ok);
+
+        problemBox->show();
+    }
 }

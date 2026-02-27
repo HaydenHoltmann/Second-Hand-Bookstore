@@ -13,8 +13,14 @@ class EditWindow : public QMainWindow
 public:
     explicit EditWindow(QWidget *parent = nullptr);
     void setInputLayoutFields(QStringList input);
+    QStringList getRecord();
+    QString getBookID();
+
+public slots:
+    void changeRecord();
 
 signals:
+    void recordChanged();
 
 private:
     InputLayout *inputWidget;

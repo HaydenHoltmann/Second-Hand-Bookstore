@@ -19,7 +19,8 @@ public:
     int updateRecord(std::string recordID, std::vector<std::string> record);
     void refreshDatabaseID(std::string lastOrderedID);
     int getRows();
-    void addRecord(std::vector<std::string> record);
+    int addRecord(std::vector<std::string> record);
+    void clearDatabase();
 
     enum errorCodes { OK = 0 };
 

@@ -262,7 +262,7 @@ int Database::getRows()
     return rows;
 }
 
-void Database::addRecord(std::vector<std::string> record)
+int Database::addRecord(std::vector<std::string> record)
 {
     std::cout << "Add Record is running..." << std::endl;
 
@@ -280,9 +280,19 @@ void Database::addRecord(std::vector<std::string> record)
                       VALUES ("
                           + std::to_string(newBookID) + ", '" + record[0] + "', '" + record[1]
                           + "', '" + record[2] + "', '" + record[3] + "', '" + record[4] + "', '"
-                          + record[5] + "', '" + record[6] + "', " + record[7] + ", " + record[8]
+                          + record[5] + "', '" + record[6] + "', '" + record[7] + "', " + record[8]
                           + ", '" + record[9] + "');";
+
+        std::cout << sql << std::endl;
 
         exit = sqlite3_exec(db, sql.c_str(), NULL, 0, NULL);
     }
+
+    return exit;
+}
+
+void Database::clearDatabase()
+{
+    dbColumns.clear();
+    dbVector.clear();
 }

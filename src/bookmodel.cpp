@@ -20,6 +20,7 @@ BookModel::BookModel()
 
 void BookModel::setModel(std::vector<std::string> columnNames, std::vector<std::vector<std::string> > database)
 {
+    std::cout << "setModel() is running..." << std::endl;
     columns = database.size();
 
     //Checks that there are columns before accessing any elements of the vector. There will be no columns if there is no table

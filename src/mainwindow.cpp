@@ -88,57 +88,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   model = BookModel::getInstance();
 
-  model->setModel(db.getColumns(), db.getDatabase());
+  //Update here-------
+  updateTable();
 
-  table->setModel(model->getModel());
   table->setAccessibleName("Table View");
 
   //Can't edit data directy in the table
   table->setEditTriggers(QTableView::NoEditTriggers);
 
-  rows = model->getRows();
-  columns = model->getColumns();
-
   //Set amount of books
   bookNoLabel->setText(QString("Total Books: %0").arg(QString::number(rows)));
 
-
-  //Adding buttons to view
-  for(int i = 0; i < rows; i++)
-  {
-      QStandardItem* newItem = model->getModel()->item(i, columns);
-
-     //Returns the model index of the standard item
-      QModelIndex modelIndex = newItem->index();
-
-      addWidget = new CartAddWidget;
-      //addWidget->setStyleSheet("background-color: red");
-      addWidgets.append(addWidget);
-
-      addToCartButton = addWidget->getButton();
-      addToCartButton->setAccessibleName(QString::number(i));
-      addWidget->getSpinBox()->setAccessibleName(QString::number(i));
-
-
-     //Adds a widget in the cell of the model index
-      addWidget->setButtonMaxSize(40, 40);
-      table->setIndexWidget(modelIndex, addWidget);
-
-      //Add button to list
-      buttonList.append(addToCartButton);
-
-      //TODO: If name too long to fit column, add tooltip that shows full name when hovering over the cell
-
-
-     /*
-      * Click button
-      * Indicate that button has been clicked(change of colour etc.)
-      * Use slot to add book to cart(and remove from cart if button pressed again)
-      * Once in checkout, if checkout button is pressed, then selected items need to be removed from model and database(probably through a delegate)
-      * What info carries on to cart? Copy the name, the isbn, all the data, what shows up in the cart, what gets added to the sale log, and what is needed to change the data
-      */
-      //connect(addWidget, SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
-  }
+  //Buttons here-------
 
   double total = 0.00;
   cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(total, 'f', 2)));
@@ -198,6 +159,41 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 }
 
 MainWindow::~MainWindow() {}
+
+void MainWindow::updateTable()
+{
+    model->setModel(db.getColumns(), db.getDatabase());
+
+    table->setModel(model->getModel());
+
+    rows = model->getRows();
+    columns = model->getColumns();
+
+    //Adding buttons to view
+    for (int i = 0; i < rows; i++) {
+        QStandardItem* newItem = model->getModel()->item(i, columns);
+
+        //Returns the model index of the standard item
+        QModelIndex modelIndex = newItem->index();
+
+        addWidget = new CartAddWidget;
+        //addWidget->setStyleSheet("background-color: red");
+        addWidgets.append(addWidget);
+
+        addToCartButton = addWidget->getButton();
+        addToCartButton->setAccessibleName(QString::number(i));
+        addWidget->getSpinBox()->setAccessibleName(QString::number(i));
+
+        //Adds a widget in the cell of the model index
+        addWidget->setButtonMaxSize(40, 40);
+        table->setIndexWidget(modelIndex, addWidget);
+
+        //Add button to list
+        buttonList.append(addToCartButton);
+
+        //TODO: If name too long to fit column, add tooltip that shows full name when hovering over the cell
+    }
+}
 
 void MainWindow::testSlot()
 {
@@ -415,7 +411,28 @@ void MainWindow::addBook()
         recordVector.push_back(record[i].toStdString());
     }
 
-    db.addRecord(recordVector);
+    int exit = db.addRecord(recordVector);
+
+    if (exit == Database::OK) {
+        QMessageBox* successfulBox = new QMessageBox(addWin);
+
+        successfulBox->setText("The book was added successfully.");
+        successfulBox->setStandardButtons(QMessageBox::Ok);
+
+        successfulBox->show();
+
+        db.clearDatabase();
+
+        //TODO: BUG: New buttons are adding small
+        updateTable();
+    } else {
+        QMessageBox* problemBox = new QMessageBox(addWin);
+
+        problemBox->setText("There was an issue adding the book (" + QString::number(exit) + ").");
+        problemBox->setStandardButtons(QMessageBox::Ok);
+
+        problemBox->show();
+    }
 }
 
 void MainWindow::setEditWinFields()
@@ -450,6 +467,11 @@ void MainWindow::changeRecord()
         successfulBox->setStandardButtons(QMessageBox::Ok);
 
         successfulBox->show();
+
+        //TODO: update the model
+        db.clearDatabase();
+
+        updateTable();
     } else {
         QMessageBox* problemBox = new QMessageBox(editWin);
 

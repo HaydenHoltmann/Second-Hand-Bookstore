@@ -25,7 +25,7 @@ public:
   MainWindow(QWidget *parent = nullptr);
   ~MainWindow();
 
-public slots:
+  public slots:
   void testSlot();
   void cartProcess();
   void updateCart();
@@ -71,5 +71,7 @@ public slots:
   CartWindow* cartWin;
   AddWindow* addWin;
   EditWindow* editWin;
+
+  void updateTable();
 };
 #endif // MAINWINDOW_H

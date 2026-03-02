@@ -7,6 +7,8 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -27,6 +29,18 @@ InputLayout::InputLayout(QWidget *parent)
     genreEdit = new QLineEdit;
     isbnEdit = new QLineEdit;
     isbn13Edit = new QLineEdit;
+
+    //Limits isbn input to the correct number of integers
+    QRegularExpression re;
+    re.setPattern("[0-9]{10}");
+    QRegularExpressionValidator *validator = new QRegularExpressionValidator(re);
+
+    isbnEdit->setValidator(validator);
+
+    QRegularExpression re13("[0-9]{13}");
+    QRegularExpressionValidator *validator13 = new QRegularExpressionValidator(re13);
+
+    isbn13Edit->setValidator(validator13);
 
     //Spin Boxes
     quantityBox = new QSpinBox;
@@ -171,10 +185,30 @@ void InputLayout::addBook()
         if (nameEdit->text() == "" || authorEdit->text() == "" || priceBox->value() == 0
             || quantityBox->value() == 0) {
             emptyWarningMessage = new QMessageBox(this);
-            emptyWarningMessage->setText("You left some important fields empty.");
+
+            if (isbnEdit->text().size() > 0 && isbnEdit->text().size() < 10
+                || isbn13Edit->text().size() > 0 && isbn13Edit->text().size() < 13) {
+                emptyWarningMessage->setText("You left some important fields empty and your ISBNs "
+                                             "are incorrect. Remove them or put a valid ISBN.");
+
+            } else {
+                emptyWarningMessage->setText("You left some important fields empty.");
+            }
+
             emptyWarningMessage->setStandardButtons(QMessageBox::Ok);
 
             emptyWarningMessage->show();
+
+        } else if (isbnEdit->text().size() > 0 && isbnEdit->text().size() < 10
+                   || isbn13Edit->text().size() > 0 && isbn13Edit->text().size() < 13) {
+            QMessageBox *isbnMessage = new QMessageBox(this);
+
+            isbnMessage->setText("Your ISBNs are incorrect, remove them or put a valid ISBN");
+
+            isbnMessage->setStandardButtons(QMessageBox::Ok);
+
+            isbnMessage->show();
+
         } else {
             record.clear();
 
@@ -224,10 +258,30 @@ void InputLayout::changeBook()
             if (nameEdit->text() == "" || authorEdit->text() == "" || priceBox->value() == 0
                 || quantityBox->value() == 0) {
                 emptyWarningMessage = new QMessageBox(this);
-                emptyWarningMessage->setText("You left some important fields empty.");
+
+                if (isbnEdit->text().size() > 0 && isbnEdit->text().size() < 10
+                    || isbn13Edit->text().size() > 0 && isbn13Edit->text().size() < 13) {
+                    emptyWarningMessage->setText(
+                        "You left some important fields empty and your ISBNs "
+                        "are incorrect. Remove them or put a valid ISBN.");
+
+                } else {
+                    emptyWarningMessage->setText("You left some important fields empty.");
+                }
+
                 emptyWarningMessage->setStandardButtons(QMessageBox::Ok);
 
                 emptyWarningMessage->show();
+            } else if (isbnEdit->text().size() > 0 && isbnEdit->text().size() < 10
+                       || isbn13Edit->text().size() > 0 && isbn13Edit->text().size() < 13) {
+                QMessageBox *isbnMessage = new QMessageBox(this);
+
+                isbnMessage->setText("Your ISBNs are incorrect, remove them or put a valid ISBN");
+
+                isbnMessage->setStandardButtons(QMessageBox::Ok);
+
+                isbnMessage->show();
+
             } else {
                 record.clear();
 

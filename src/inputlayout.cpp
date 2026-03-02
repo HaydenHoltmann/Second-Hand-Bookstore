@@ -185,9 +185,7 @@ void InputLayout::addBook()
             record.append(genreEdit->text());
             record.append(isbnEdit->text());
             record.append(isbn13Edit->text());
-            //TODO: set prices with a "." and not a ","
-
-            record.append(priceBox->text());
+            record.append(priceBox->text().replace(",", "."));
             record.append(quantityBox->text());
             record.append(conditionBox->currentText());
 
@@ -242,8 +240,7 @@ void InputLayout::changeBook()
                 record.append(genreEdit->text());
                 record.append(isbnEdit->text());
                 record.append(isbn13Edit->text());
-                //TODO: set prices with a "." and not a ","
-                record.append(priceBox->text());
+                record.append(priceBox->text().replace(",", "."));
                 record.append(quantityBox->text());
                 record.append(conditionBox->currentText());
 

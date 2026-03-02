@@ -46,7 +46,6 @@ private:
     QLineEdit *nameEdit;
     QLineEdit *authorEdit;
     QLineEdit *publisherEdit;
-    QLineEdit *genreEdit;
     QLineEdit *isbnEdit;
     QLineEdit *isbn13Edit;
 
@@ -56,6 +55,7 @@ private:
 
     //Combo Boxes
     QComboBox *conditionBox;
+    QComboBox *genreBox;
 
     //Date Edit
     QDateEdit *publishDateEdit;

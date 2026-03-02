@@ -26,7 +26,6 @@ InputLayout::InputLayout(QWidget *parent)
     nameEdit = new QLineEdit();
     authorEdit = new QLineEdit;
     publisherEdit = new QLineEdit;
-    genreEdit = new QLineEdit;
     isbnEdit = new QLineEdit;
     isbn13Edit = new QLineEdit;
 
@@ -48,6 +47,7 @@ InputLayout::InputLayout(QWidget *parent)
 
     //Combo Boxes
     conditionBox = new QComboBox;
+    genreBox = new QComboBox;
 
     QStringList conditions;
     conditions.append("poor");
@@ -56,6 +56,51 @@ InputLayout::InputLayout(QWidget *parent)
 
     conditionBox->addItems(conditions);
     conditionBox->clearEditText();
+
+    QStringList genre = (QStringList() << "Adventure"
+                                       << "Architecture"
+                                       << "Art"
+                                       << "Business"
+                                       << "Cooking"
+                                       << "Crime"
+                                       << "Drama"
+                                       << "Economics"
+                                       << "Education"
+                                       << "Environment"
+                                       << "Fantasy"
+                                       << "Fiction"
+                                       << "Geography"
+                                       << "Health"
+                                       << "History"
+                                       << "Historical"
+                                       << "Inspirational"
+                                       << "Law"
+                                       << "Legal"
+                                       << "Linguistics"
+                                       << "Literary"
+                                       << "Marketing"
+                                       << "Memoir"
+                                       << "Music"
+                                       << "Mystery"
+                                       << "Mythology"
+                                       << "Nature"
+                                       << "Philosophy"
+                                       << "Poetry"
+                                       << "Politics"
+                                       << "Psychology"
+                                       << "Religion"
+                                       << "Romance"
+                                       << "Sci-Fi"
+                                       << "Science"
+                                       << "Self-Help"
+                                       << "Social Science"
+                                       << "Sociology"
+                                       << "Technology"
+                                       << "Thriller"
+                                       << "Travel"
+                                       << "Writing");
+
+    genreBox->addItems(genre);
 
     //Date Edit
     publishDateEdit = new QDateEdit(QDate::currentDate());
@@ -92,7 +137,7 @@ InputLayout::InputLayout(QWidget *parent)
     layout->addWidget(publisherLabel);
     layout->addWidget(publisherEdit);
     layout->addWidget(genreLabel);
-    layout->addWidget(genreEdit);
+    layout->addWidget(genreBox);
     layout->addWidget(isbnLabel);
     layout->addWidget(isbnEdit);
     layout->addWidget(isbn13Label);
@@ -108,7 +153,7 @@ InputLayout::InputLayout(QWidget *parent)
     nameEdit->setObjectName("book_name");
     authorEdit->setObjectName("book_author");
     publisherEdit->setObjectName("book_publisher");
-    genreEdit->setObjectName("book_genre");
+    genreBox->setObjectName("book_genre");
     isbnEdit->setObjectName("book_isbn");
     isbn13Edit->setObjectName("book_isbn_13");
     quantityBox->setObjectName("book_quantity");
@@ -127,13 +172,14 @@ InputLayout::InputLayout(QWidget *parent)
     connect(nameEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
     connect(authorEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
     connect(publisherEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
-    connect(genreEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
     connect(isbnEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
     connect(isbn13Edit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
 
     connect(quantityBox, SIGNAL(editingFinished()), this, SLOT(changesMade()));
     connect(priceBox, SIGNAL(editingFinished()), this, SLOT(changesMade()));
     connect(conditionBox, SIGNAL(activated(int)), this, SLOT(changesMade()));
+    connect(genreBox, SIGNAL(activated(int)), this, SLOT(changesMade()));
+
     connect(publishDateEdit, SIGNAL(editingFinished()), this, SLOT(changesMade()));
 }
 
@@ -168,7 +214,7 @@ void InputLayout::setFields(QStringList fields)
         publishDateEdit->setDate(QDate(date[0].toInt(), date[1].toInt(), date[2].toInt()));
 
         publisherEdit->setText(fields[4]);
-        genreEdit->setText(fields[5]);
+        genreBox->setCurrentText(fields[5]);
         isbnEdit->setText(fields[6]);
         isbn13Edit->setText(fields[7]);
 
@@ -187,7 +233,6 @@ void InputLayout::clearFields()
     publishDateEdit->setDate(QDate(QDate::currentDate()));
 
     publisherEdit->clear();
-    genreEdit->clear();
     isbnEdit->clear();
     isbn13Edit->clear();
 
@@ -195,6 +240,7 @@ void InputLayout::clearFields()
     quantityBox->setValue(0);
 
     conditionBox->setCurrentIndex(0);
+    genreBox->clear();
 }
 
 void InputLayout::addBook()
@@ -239,7 +285,7 @@ void InputLayout::addBook()
             record.append(authorEdit->text());
             record.append(publishDateEdit->text());
             record.append(publisherEdit->text());
-            record.append(genreEdit->text());
+            record.append(genreBox->currentText());
             record.append(isbnEdit->text());
             record.append(isbn13Edit->text());
             record.append(priceBox->text().replace(",", "."));
@@ -252,7 +298,7 @@ void InputLayout::addBook()
             authorEdit->clear();
             publishDateEdit->setDate(QDate::currentDate());
             publisherEdit->clear();
-            genreEdit->clear();
+            genreBox->clear();
             isbnEdit->clear();
             isbn13Edit->clear();
             priceBox->setValue(0);
@@ -314,7 +360,7 @@ void InputLayout::changeBook()
                 record.append(authorEdit->text());
                 record.append(publishDateEdit->text());
                 record.append(publisherEdit->text());
-                record.append(genreEdit->text());
+                record.append(genreBox->currentText());
                 record.append(isbnEdit->text());
                 record.append(isbn13Edit->text());
                 record.append(priceBox->text().replace(",", "."));

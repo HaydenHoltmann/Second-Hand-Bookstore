@@ -74,11 +74,14 @@ InputLayout::InputLayout(QWidget *parent)
     priceLabel = new QLabel("Price *");
     quantityLabel = new QLabel("Quantity *");
     conditionLabel = new QLabel("Condition");
+    requiredNoticeLabel = new QLabel("All fields with a * are required to be filled.");
 
     //Buttons
     addButton = new QPushButton("Add");
     editButton = new QPushButton("Change");
+    clearButton = new QPushButton("Clear");
 
+    layout->addWidget(requiredNoticeLabel);
     layout->addWidget(bookIDLabel);
     layout->addWidget(nameLabel);
     layout->addWidget(nameEdit);
@@ -119,6 +122,7 @@ InputLayout::InputLayout(QWidget *parent)
     //Signals and Slots-------
     connect(addButton, SIGNAL(clicked(bool)), this, SLOT(addBook()));
     connect(editButton, SIGNAL(clicked(bool)), this, SLOT(changeBook()));
+    connect(clearButton, SIGNAL(clicked(bool)), this, SLOT(clearFields()));
 
     connect(nameEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
     connect(authorEdit, SIGNAL(textEdited(QString)), this, SLOT(changesMade()));
@@ -147,6 +151,7 @@ void InputLayout::setMainButton(buttonType type)
 {
     if (type == ADD) {
         layout->addWidget(addButton);
+        layout->addWidget(clearButton);
     } else if (type == EDIT) {
         layout->addWidget(editButton);
     }
@@ -172,6 +177,24 @@ void InputLayout::setFields(QStringList fields)
 
         conditionBox->setCurrentText(fields[10]);
     }
+}
+
+void InputLayout::clearFields()
+{
+    nameEdit->clear();
+    authorEdit->clear();
+
+    publishDateEdit->setDate(QDate(QDate::currentDate()));
+
+    publisherEdit->clear();
+    genreEdit->clear();
+    isbnEdit->clear();
+    isbn13Edit->clear();
+
+    priceBox->setValue(0);
+    quantityBox->setValue(0);
+
+    conditionBox->setCurrentIndex(0);
 }
 
 void InputLayout::addBook()

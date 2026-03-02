@@ -34,6 +34,7 @@ public slots:
     void addBook();
     void changeBook();
     void changesMade();
+    void clearFields();
 signals:
     void recordAdded();
     void recordChanged();
@@ -71,10 +72,12 @@ private:
     QLabel *priceLabel;
     QLabel *quantityLabel;
     QLabel *conditionLabel;
+    QLabel *requiredNoticeLabel;
 
     //Buttons
     QPushButton *addButton;
     QPushButton *editButton;
+    QPushButton *clearButton;
 
     //Message Boxes
     QMessageBox *emptyWarningMessage;

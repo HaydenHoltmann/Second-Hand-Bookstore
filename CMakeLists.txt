@@ -6,7 +6,7 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_PREFIX_PATH "/home/hayden/Qt/6.8.2/gcc_64/lib/cmake/Qt6")
@@ -51,6 +51,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/inputlayout.h src/inputlayout.cpp
         src/addwindow.h src/addwindow.cpp
         src/editwindow.h src/editwindow.cpp
+        src/cartlog.h src/cartlog.cpp
     )
   # Define target properties for Android with Qt 6 as:
   #    set_property(TARGET Second_Hand_Book_Store APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

@@ -14,7 +14,6 @@ CartModel::CartModel()
 
 void CartModel::setModel(std::vector<std::string> columnNames, std::vector<std::vector<std::string> > cartItems)
 {
-    qDebug() << "In CartModel setModel()";
     columns = cartItems.size();
 
     //Checks that there are columns.

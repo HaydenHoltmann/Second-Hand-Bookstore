@@ -21,141 +21,135 @@
 #include "bookmodel.h"
 #include "cartaddwidget.h"
 #include "cartdelegate.h"
+#include "cartlog.h"
 #include "cartwindow.h"
 #include "editwindow.h"
 #include <vector>
 
-MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
-//Widgets-------
-  table = new QTableView();
+MainWindow::MainWindow(QWidget* parent)
+    : QMainWindow(parent)
+{
+    //Widgets-------
+    table = new QTableView();
 
-  //Terminal
-  //QIcon icon("Icons/cart.svg");
-  //Qt Creator
-  QIcon icon("../../Icons/cart.svg");
+    //Terminal
+    //QIcon icon("Icons/cart.svg");
+    //Qt Creator
+    QIcon icon("../../Icons/cart.svg");
 
-  //TODO: Add tooltips to things
+    //TODO: Add tooltips to things
 
-  cartButton = new QPushButton(icon, "Cart");
-  newBookButton = new QPushButton("Add");
-  editButton = new QPushButton("Edit");
-  searchEdit = new QLineEdit();
-  searchEdit->setPlaceholderText("Search");
+    cartButton = new QPushButton(icon, "Cart");
+    newBookButton = new QPushButton("Add");
+    editButton = new QPushButton("Edit");
+    searchEdit = new QLineEdit();
+    searchEdit->setPlaceholderText("Search");
 
-  bookNoLabel = new QLabel;
-  cartAmountLabel = new QLabel;
+    bookNoLabel = new QLabel;
+    cartAmountLabel = new QLabel;
 
-  QWidget* spacer = new QWidget;
+    QWidget* spacer = new QWidget;
 
-  //Windows-------
-  cartWin = new CartWindow(this);
-  addWin = new AddWindow(this);
-  editWin = new EditWindow(this);
+    //Windows-------
+    cartWin = new CartWindow(this);
+    addWin = new AddWindow(this);
+    editWin = new EditWindow(this);
 
-  //ToolBars-------
-  QToolBar* sideBar = new QToolBar;
-  QToolBar* topBar = new QToolBar;
+    //ToolBars-------
+    QToolBar* sideBar = new QToolBar;
+    QToolBar* topBar = new QToolBar;
 
-  sideBar->addWidget(newBookButton);
-  sideBar->addWidget(editButton);
-  sideBar->setMovable(false);
+    sideBar->addWidget(newBookButton);
+    sideBar->addWidget(editButton);
+    sideBar->setMovable(false);
 
-  topBar->addWidget(searchEdit);
-  topBar->addWidget(cartButton);
-  topBar->setMovable(false);
+    topBar->addWidget(searchEdit);
+    topBar->addWidget(cartButton);
+    topBar->setMovable(false);
 
-//Status bar-------
-  QStatusBar* status = new QStatusBar;
+    //Status bar-------
+    QStatusBar* status = new QStatusBar;
 
-  status->addWidget(bookNoLabel);
-  status->addWidget(spacer);
-  status->addWidget(cartAmountLabel);
+    status->addWidget(bookNoLabel);
+    status->addWidget(spacer);
+    status->addWidget(cartAmountLabel);
 
+    bookDelegate = new BookDelegate;
 
-  bookDelegate = new BookDelegate;
+    //TableView-------
+    QFile style("stylesheets.qss");
+    if (style.open(QIODevice::ReadOnly)) {
+        QString styleSheet = QLatin1String(style.readAll());
+        this->setStyleSheet(styleSheet);
+    } else {
+        std::cout << "File failed to open." << std::endl;
+    }
 
-//TableView-------
-  QFile style("stylesheets.qss");
-  if(style.open(QIODevice::ReadOnly))
-  {
-      QString styleSheet = QLatin1String(style.readAll());
-      this->setStyleSheet(styleSheet);
-  }
-  else
-  {
-      std::cout << "File failed to open." << std::endl;
-  }
+    model = BookModel::getInstance();
 
-  model = BookModel::getInstance();
+    //Update here-------
+    updateTable();
 
-  //Update here-------
-  updateTable();
+    table->setAccessibleName("Table View");
 
-  table->setAccessibleName("Table View");
+    //Can't edit data directy in the table
+    table->setEditTriggers(QTableView::NoEditTriggers);
 
-  //Can't edit data directy in the table
-  table->setEditTriggers(QTableView::NoEditTriggers);
+    //Set amount of books
+    bookNoLabel->setText(QString("Total Books: %0").arg(QString::number(rows)));
 
-  //Set amount of books
-  bookNoLabel->setText(QString("Total Books: %0").arg(QString::number(rows)));
+    //Buttons here-------
 
-  //Buttons here-------
+    double total = 0.00;
+    cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(total, 'f', 2)));
 
-  double total = 0.00;
-  cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(total, 'f', 2)));
+    table->resizeRowsToContents();
+    table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-  table->resizeRowsToContents();
-  table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    spacer->setMinimumSize(table->size().width(), 10);
 
-  spacer->setMinimumSize(table->size().width(), 10);
+    //Filling cartDB with empty column vectors-------
+    for (int i = 0; i < columns; i++) {
+        cartDB.push_back(std::vector<std::string>());
+    }
 
-//Filling cartDB with empty column vectors-------
-  for(int i = 0; i < columns; i++)
-  {
-    cartDB.push_back(std::vector<std::string>());
-  }
+    //This Window-------
+    this->addToolBar(Qt::RightToolBarArea, sideBar);
+    this->addToolBar(Qt::TopToolBarArea, topBar);
 
-  //This Window-------
-  this->addToolBar(Qt::RightToolBarArea, sideBar);
-  this->addToolBar(Qt::TopToolBarArea, topBar);
+    this->setStatusBar(status);
 
-  this->setStatusBar(status);
+    this->setCentralWidget(table);
+    this->resize(table->size());
 
-  this->setCentralWidget(table);
-  this->resize(table->size());
+    this->setWindowTitle("Book Store");
 
-  this->setWindowTitle("Book Store");
+    this->setObjectName("Main Window");
 
-  this->setObjectName("Main Window");
+    //Signals and Slots-------
+    //Connect all the buttons to slots
+    for (int i = 0; i < buttonList.size(); i++) {
+        connect(buttonList.at(i), SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
+    }
 
+    //Opens Cart
+    connect(cartButton, SIGNAL(clicked(bool)), cartWin, SLOT(show()));
 
+    for (int j = 0; j < addWidgets.size(); j++) {
+        connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
+    }
 
-//Signals and Slots-------
-  //Connect all the buttons to slots
-  for(int i = 0; i < buttonList.size(); i++)
-  {
-      connect(buttonList.at(i), SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
-  }
+    connect(cartWin, SIGNAL(emptyPressed()), this, SLOT(emptyCart()));
+    connect(cartWin, SIGNAL(purchased()), this, SLOT(makePurchase()));
 
-  //Opens Cart
-  connect(cartButton, SIGNAL(clicked(bool)), cartWin, SLOT(show()));
+    //Add Window
+    connect(newBookButton, SIGNAL(clicked(bool)), addWin, SLOT(show()));
+    connect(addWin, SIGNAL(recordAdded()), this, SLOT(addBook()));
 
-  for(int j = 0; j < addWidgets.size(); j++)
-  {
-      connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
-  }
-
-  connect(cartWin, SIGNAL(emptyPressed()), this, SLOT(emptyCart()));
-  connect(cartWin, SIGNAL(purchased()), this, SLOT(makePurchase()));
-
-  //Add Window
-  connect(newBookButton, SIGNAL(clicked(bool)), addWin, SLOT(show()));
-  connect(addWin, SIGNAL(recordAdded()), this, SLOT(addBook()));
-
-  //Edit Window
-  connect(editButton, SIGNAL(clicked(bool)), editWin, SLOT(show()));
-  connect(editButton, SIGNAL(clicked(bool)), this, SLOT(setEditWinFields()));
-  connect(editWin, SIGNAL(recordChanged()), this, SLOT(changeRecord()));
+    //Edit Window
+    connect(editButton, SIGNAL(clicked(bool)), editWin, SLOT(show()));
+    connect(editButton, SIGNAL(clicked(bool)), this, SLOT(setEditWinFields()));
+    connect(editWin, SIGNAL(recordChanged()), this, SLOT(changeRecord()));
 }
 
 MainWindow::~MainWindow() {}
@@ -325,8 +319,8 @@ void MainWindow::updateCart()
 
     for(int y = 0; y < cartDB[BookModel::PRICE].size(); y++)
     {
-        qDebug() << "Price: " << cartDB[BookModel::PRICE][y];
-        qDebug() << "Quantity: " << cartDB[BookModel::QUANTITY][y];
+        //qDebug() << "Price: " << cartDB[BookModel::PRICE][y];
+        //qDebug() << "Quantity: " << cartDB[BookModel::QUANTITY][y];
         currentCost += (std::stod(cartDB[BookModel::PRICE][y])  * std::stod(cartDB[BookModel::QUANTITY][y]));
     }
 
@@ -334,8 +328,7 @@ void MainWindow::updateCart()
     cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(currentCost, 'f', 2)));
     cartWin->updateTotal(currentCost);
 
-
-    qDebug() << "Cart updated";
+    //qDebug() << "Cart updated";
 
     cartWin->updateTable();
 
@@ -394,10 +387,15 @@ void MainWindow::emptyCart()
 
 void MainWindow::makePurchase()
 {
+    //TODO: Create log
+    CartLog log;
+
+    log.addLog(cartDB);
     //TODO: Remove record from database
     //TODO: Update the database
     //TODO: Update the model
     //TODO: Update the view
+    //TODO: Clear the cart
     qDebug() << "Purchase Made!";
 }
 

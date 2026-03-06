@@ -154,6 +154,16 @@ MainWindow::MainWindow(QWidget* parent)
 
 MainWindow::~MainWindow() {}
 
+void MainWindow::deleteAddWidgets()
+{
+    for (int i = 0; i < addWidgets.size(); i++)
+    {
+        // delete addWidgets[i];
+    }
+
+    addWidgets.clear();
+}
+
 void MainWindow::updateTable()
 {
     db.clearDatabase();
@@ -165,7 +175,10 @@ void MainWindow::updateTable()
     rows = model->getRows();
     columns = model->getColumns();
 
-    //Adding buttons to view
+    // Delete old addWidgets
+    deleteAddWidgets();
+
+    // Adding buttons to view
     for (int i = 0; i < rows; i++) {
         QStandardItem* newItem = model->getModel()->item(i, columns);
 
@@ -184,11 +197,25 @@ void MainWindow::updateTable()
         addWidget->setButtonMaxSize(40, 40);
         table->setIndexWidget(modelIndex, addWidget);
 
-        //Add button to list
+        // Add button to list
         buttonList.append(addToCartButton);
 
-        //TODO: If name too long to fit column, add tooltip that shows full name when hovering over the cell
+        // Set buttons max
+        for (int i = 0; i < buttonList.size(); i++)
+        {
+            connect(buttonList.at(i), SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
+        }
+
+        // Connect spinboxes
+        for (int j = 0; j < addWidgets.size(); j++)
+        {
+            connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
+        }
+
+        // TODO: If name too long to fit column, add tooltip that shows full name when hovering over the cell
     }
+
+    std::cout << "Add widgets size() in updateTable(): " << addWidgets.size() << std::endl;
 }
 
 void MainWindow::testSlot()
@@ -402,11 +429,13 @@ void MainWindow::makePurchase()
     if (cartDB.size() > 0) {
         for (int i = 0; i < cartDB[0].size(); i++)
         {
+            std::cout << "i: " << i << std::endl;
             // This function relies on the bookID being 1 off numbers of the index. Should you change the book_id in the future to something else, change this function
             if (std::stoi(cartDB[BookModel::QUANTITY][i]) < std::stoi(bookQuantities[std::stoi(cartDB[0][i]) - 1]))
             {
                 std::vector<std::string> record;
                 // Update
+                std::cout << "Temp DB size: " << tempDB.size() << std::endl;
                 for (int j = 0; j < tempDB.size(); j++)
                 {
                     //  Deletable

@@ -127,17 +127,8 @@ MainWindow::MainWindow(QWidget* parent)
     this->setObjectName("Main Window");
 
     //Signals and Slots-------
-    //Connect all the buttons to slots
-    for (int i = 0; i < buttonList.size(); i++) {
-        connect(buttonList.at(i), SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
-    }
-
     //Opens Cart
     connect(cartButton, SIGNAL(clicked(bool)), cartWin, SLOT(show()));
-
-    for (int j = 0; j < addWidgets.size(); j++) {
-        connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
-    }
 
     connect(cartWin, SIGNAL(emptyPressed()), this, SLOT(emptyCart()));
     connect(cartWin, SIGNAL(purchased()), this, SLOT(makePurchase()));
@@ -161,7 +152,7 @@ void MainWindow::deleteAddWidgets()
         // delete addWidgets[i];
     }
 
-    addWidgets.clear();
+    // addWidgets.clear();
 }
 
 void MainWindow::updateTable()
@@ -200,19 +191,19 @@ void MainWindow::updateTable()
         // Add button to list
         buttonList.append(addToCartButton);
 
-        // Set buttons max
-        for (int i = 0; i < buttonList.size(); i++)
-        {
-            connect(buttonList.at(i), SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
-        }
-
-        // Connect spinboxes
-        for (int j = 0; j < addWidgets.size(); j++)
-        {
-            connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
-        }
-
         // TODO: If name too long to fit column, add tooltip that shows full name when hovering over the cell
+    }
+
+    // Set buttons max
+    for (int i = 0; i < buttonList.size(); i++)
+    {
+        connect(buttonList.at(i), SIGNAL(clicked(bool)), this, SLOT(cartProcess()));
+    }
+
+    // Connect spinboxes
+    for (int j = 0; j < addWidgets.size(); j++)
+    {
+        connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
     }
 
     std::cout << "Add widgets size() in updateTable(): " << addWidgets.size() << std::endl;
@@ -259,6 +250,7 @@ void MainWindow::cartProcess()
 
 void MainWindow::updateCart()
 {
+    std::cout << "updateCart() is running ..." << std::endl;
     //Makes changes to the model
     CartDelegate* cartDel = CartDelegate::getInstance();
 
@@ -266,6 +258,8 @@ void MainWindow::updateCart()
 
     //Get spinbox that was changed-------
     QSpinBox* senderBox = qobject_cast<QSpinBox*>(sender());
+
+    std::cout << "Sender name: " << senderBox->accessibleName().toStdString() << std::endl;
 
     if(senderBox)
     {
@@ -314,6 +308,7 @@ void MainWindow::updateCart()
             }
         }
 
+        std::cout << cartDB[0].size() << std::endl;
         //Remove record
         for(int l = 0; l < cartDB.size(); l++)
         {
@@ -364,7 +359,6 @@ void MainWindow::updateCart()
     //qDebug() << "Cart updated";
 
     cartWin->updateTable();
-
 }
 
 void MainWindow::emptyCart()

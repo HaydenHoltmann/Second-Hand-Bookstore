@@ -73,6 +73,13 @@ void CartWindow::emptyTheCart()
 
 void CartWindow::processPurchase()
 {
+    // Test
+    // QPushButton* senderButton = qobject_cast<QPushButton*>(sender());
+
+    qDebug() << "processPurchase() in CartWindow is running ...";
+    // qDebug() << "Sender Button in processPurchase() CartWindow: " << senderButton->accessibleName();
+    //   Test
+
     QMessageBox* buyCartMessage = new QMessageBox(this);
     buyCartMessage->setText("Are you sure you want to make this purchase?");
     buyCartMessage->setStandardButtons(QMessageBox::Yes | QMessageBox::No);

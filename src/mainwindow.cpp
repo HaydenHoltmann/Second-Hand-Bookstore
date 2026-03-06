@@ -95,8 +95,6 @@ MainWindow::MainWindow(QWidget* parent)
     //Can't edit data directy in the table
     table->setEditTriggers(QTableView::NoEditTriggers);
 
-    //Set amount of books
-    bookNoLabel->setText(QString("Total Books: %0").arg(QString::number(rows)));
 
     //Buttons here-------
 
@@ -149,10 +147,11 @@ void MainWindow::deleteAddWidgets()
 {
     for (int i = 0; i < addWidgets.size(); i++)
     {
-        // delete addWidgets[i];
+        delete addWidgets[i];
     }
 
-    // addWidgets.clear();
+    addWidgets.clear();
+    buttonList.clear();
 }
 
 void MainWindow::updateTable()
@@ -206,6 +205,9 @@ void MainWindow::updateTable()
         connect(addWidgets.at(j)->getSpinBox(), SIGNAL(valueChanged(int)), this, SLOT(updateCart()));
     }
 
+    // Set amount of books
+    bookNoLabel->setText(QString("Total Books: %0").arg(QString::number(rows)));
+
     std::cout << "Add widgets size() in updateTable(): " << addWidgets.size() << std::endl;
 }
 
@@ -250,7 +252,6 @@ void MainWindow::cartProcess()
 
 void MainWindow::updateCart()
 {
-    std::cout << "updateCart() is running ..." << std::endl;
     //Makes changes to the model
     CartDelegate* cartDel = CartDelegate::getInstance();
 
@@ -258,8 +259,6 @@ void MainWindow::updateCart()
 
     //Get spinbox that was changed-------
     QSpinBox* senderBox = qobject_cast<QSpinBox*>(sender());
-
-    std::cout << "Sender name: " << senderBox->accessibleName().toStdString() << std::endl;
 
     if(senderBox)
     {
@@ -403,12 +402,14 @@ void MainWindow::emptyCart()
         }
     }
 
-    //TODO: Clear cart total
+    // TODO: Clear cart total
+    cartWin->updateTotal(0);
+    cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(0, 'f', 2)));
 }
 
 void MainWindow::makePurchase()
 {
-    //Create log
+    // Create log
     CartLog log;
 
     log.addLog(cartDB);
@@ -420,43 +421,47 @@ void MainWindow::makePurchase()
     // Get Quantity column
     std::vector<std::string> bookQuantities = tempDB[BookModel::QUANTITY];
 
-    if (cartDB.size() > 0) {
+    if (cartDB.size() > 0)
+    {
+
+        std::vector<std::string> removeList;
+
         for (int i = 0; i < cartDB[0].size(); i++)
         {
-            std::cout << "i: " << i << std::endl;
-            // This function relies on the bookID being 1 off numbers of the index. Should you change the book_id in the future to something else, change this function
+            //  This function relies on the bookID being 1 off numbers of the index. Should you change the book_id in the future to something else, change this function
             if (std::stoi(cartDB[BookModel::QUANTITY][i]) < std::stoi(bookQuantities[std::stoi(cartDB[0][i]) - 1]))
             {
                 std::vector<std::string> record;
                 // Update
-                std::cout << "Temp DB size: " << tempDB.size() << std::endl;
-                for (int j = 0; j < tempDB.size(); j++)
+                for (int j = 0; j < columns; j++)
                 {
-                    //  Deletable
-                    std::cout << "J: " << j << std::endl;
 
-                    if (j == BookModel::QUANTITY)
+                    if (j != BookModel::ID)
                     {
-                        int quantity = std::stoi(tempDB[j][std::stoi(cartDB[0][i]) - 1]);
-                        std::cout << "Quantity: " << quantity << std::endl;
-                        quantity--;
-                        std::cout << "Quantity: " << quantity << std::endl;
+                        if (j == BookModel::QUANTITY)
+                        {
+                            int quantity = std::stoi(tempDB[j][std::stoi(cartDB[0][i]) - 1]);
+                            quantity--;
 
-                        record.push_back(std::to_string(quantity));
-                    }
-                    else
-                    {
-                        std::cout << "Value: " << tempDB[j][std::stoi(cartDB[0][i]) - 1] << std::endl;
-                        record.push_back(tempDB[j][std::stoi(cartDB[0][i]) - 1]);
+                            record.push_back(std::to_string(quantity));
+                        }
+                        else
+                        {
+                            record.push_back(tempDB[j][std::stoi(cartDB[0][i]) - 1]);
+                        }
                     }
                 }
+
+                db.updateRecord(record[0], record);
             }
             else
             {
-                // Remove record from database
-                db.removeRecords(cartDB[0]);
+                removeList.push_back(cartDB[0][i]);
             }
         }
+
+        // Remove records from database
+        db.removeRecords(removeList);
 
         // Update model and view
         updateTable();

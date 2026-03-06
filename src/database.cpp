@@ -13,6 +13,8 @@ Database::~Database() { }
 
 std::vector<std::vector<std::string>> Database::getDatabase()
 {
+    clearDatabase();
+
     sqlite3* db;
     sqlite3_stmt* statement;
     const char* tail;
@@ -127,6 +129,13 @@ std::vector<std::string> Database::getColumns()
 
 void Database::removeRecords(std::vector<std::string> recordIDs)
 {
+    // Test
+    std::cout << "removeRecords() in Database is running ..." << std::endl;
+    for (int y = 0; y < recordIDs.size(); y++)
+    {
+        std::cout << "Record ID: " << recordIDs[y] << std::endl;
+    }
+    // Test
     sqlite3* db;
 
     int exit = sqlite3_open(dbName, &db);

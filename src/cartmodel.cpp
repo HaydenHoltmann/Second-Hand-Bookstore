@@ -82,6 +82,14 @@ CartModel *CartModel::getInstance()
     return model;
 }
 
+void CartModel::clearModel()
+{
+    if (cartModel != nullptr)
+    {
+        cartModel->clear();
+    }
+}
+
 int CartModel::getColumns()
 {
     return columns;

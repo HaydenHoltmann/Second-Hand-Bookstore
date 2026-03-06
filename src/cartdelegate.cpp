@@ -22,6 +22,6 @@ CartDelegate* CartDelegate::getInstance()
 
 void CartDelegate::setData(std::vector<std::string> columns, std::vector<std::vector<std::string> > database)
 {
+    model->clearModel();
     model->setModel(columns, database);
-
 }

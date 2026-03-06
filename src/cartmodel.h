@@ -10,6 +10,7 @@ public:
     void setModel(std::vector<std::string> columnNames, std::vector<std::vector<std::string>> cartItems);
     QStandardItemModel* getModel();
     static CartModel* getInstance();
+    void clearModel();
 
     CartModel(const CartModel&) = delete;
     CartModel& operator=(const CartModel&) = delete;

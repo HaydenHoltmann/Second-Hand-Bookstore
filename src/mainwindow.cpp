@@ -156,6 +156,8 @@ MainWindow::~MainWindow() {}
 
 void MainWindow::updateTable()
 {
+    db.clearDatabase();
+
     model->setModel(db.getColumns(), db.getDatabase());
 
     table->setModel(model->getModel());
@@ -203,6 +205,8 @@ void MainWindow::testSlot()
 
 void MainWindow::cartProcess()
 {
+    // cartProcess() doesn't update the cart. The add() slot in CartAddWidget updates the spinbox which calls this.updateCart()
+
     int recordNo = 0;
 
     //Get button that was pressed-------
@@ -224,13 +228,10 @@ void MainWindow::cartProcess()
 
     //Set spinbox max here, because here we have access to the quantity value in the model
     itemQuantity->setMaximum(quantValue);
-
-
 }
 
 void MainWindow::updateCart()
 {
-    //TODO: BUG: Every time I add a book to the cart, it adds the headers again
     //Makes changes to the model
     CartDelegate* cartDel = CartDelegate::getInstance();
 
@@ -244,17 +245,22 @@ void MainWindow::updateCart()
         recordNo = senderBox->accessibleName().toInt();
     }
 
-    //Get header names from bookModel-------
-    for(int i = 0; i < columns; i++)
+    // Get header names from bookModel-------
+    if (columnNames.size() < columns)
     {
-        columnNames.push_back(model->getModel()->horizontalHeaderItem(i)->text().toStdString());
+        for (int i = 0; i < columns; i++)
+        {
+            columnNames.push_back(model->getModel()->horizontalHeaderItem(i)->text().toStdString());
+        }
     }
 
     //If the item already exist, update the quantity, don't add it again-------
     bool repeat = false;
+
     QStandardItem* idItem = model->getModel()->item(recordNo, BookModel::ID);
     QModelIndex idIndex = idItem->index();
-    //book_id for book at recordNo
+
+    // book_id for book at recordNo
     std::string recordBookID = idIndex.data().toString().toStdString();
 
     for(int k = 0; k < cartDB[BookModel::ID].size(); k++)
@@ -336,8 +342,6 @@ void MainWindow::updateCart()
 
 void MainWindow::emptyCart()
 {
-    qDebug() << "Empty Cart Slot: " << cartDB.size();
-
     for(int i = 0; i < cartDB.size(); i++)
     {
         cartDB[i].clear();
@@ -351,13 +355,9 @@ void MainWindow::emptyCart()
     cartWin->updateTable();
 
     //TODO: Set spinboxes to zero-------
-    qDebug() << "In emptyCart() in MainWindow, addWidgets size: " << addWidgets.size();
-
     for(int j = 0; j < addWidgets.size(); j++)
     {
         QSpinBox* currentBox = addWidgets[j]->getSpinBox();
-        qDebug() << "j: " << j;
-        qDebug() << "value: " << currentBox->value();
 
         if(currentBox->value() > 0)
         {
@@ -382,21 +382,67 @@ void MainWindow::emptyCart()
         }
     }
 
-    qDebug() << "Empty Cart Slot: " << cartDB.size();
+    //TODO: Clear cart total
 }
 
 void MainWindow::makePurchase()
 {
-    //TODO: Create log
+    //Create log
     CartLog log;
 
     log.addLog(cartDB);
-    //TODO: Remove record from database
-    //TODO: Update the database
-    //TODO: Update the model
-    //TODO: Update the view
-    //TODO: Clear the cart
-    qDebug() << "Purchase Made!";
+
+    // TODO:If quanitity is > 1, updateRecord don't removeRecords
+
+    // Get DB records
+    std::vector<std::vector<std::string>> tempDB = db.getDatabase();
+    // Get Quantity column
+    std::vector<std::string> bookQuantities = tempDB[BookModel::QUANTITY];
+
+    if (cartDB.size() > 0) {
+        for (int i = 0; i < cartDB[0].size(); i++)
+        {
+            // This function relies on the bookID being 1 off numbers of the index. Should you change the book_id in the future to something else, change this function
+            if (std::stoi(cartDB[BookModel::QUANTITY][i]) < std::stoi(bookQuantities[std::stoi(cartDB[0][i]) - 1]))
+            {
+                std::vector<std::string> record;
+                // Update
+                for (int j = 0; j < tempDB.size(); j++)
+                {
+                    //  Deletable
+                    std::cout << "J: " << j << std::endl;
+
+                    if (j == BookModel::QUANTITY)
+                    {
+                        int quantity = std::stoi(tempDB[j][std::stoi(cartDB[0][i]) - 1]);
+                        std::cout << "Quantity: " << quantity << std::endl;
+                        quantity--;
+                        std::cout << "Quantity: " << quantity << std::endl;
+
+                        record.push_back(std::to_string(quantity));
+                    }
+                    else
+                    {
+                        std::cout << "Value: " << tempDB[j][std::stoi(cartDB[0][i]) - 1] << std::endl;
+                        record.push_back(tempDB[j][std::stoi(cartDB[0][i]) - 1]);
+                    }
+                }
+            }
+            else
+            {
+                // Remove record from database
+                db.removeRecords(cartDB[0]);
+            }
+        }
+
+        // Update model and view
+        updateTable();
+
+        //TODO: Clear the cart
+        emptyCart();
+
+        qDebug() << "Purchase Made!";
+    }
 }
 
 void MainWindow::addBook()
@@ -419,7 +465,7 @@ void MainWindow::addBook()
 
         successfulBox->show();
 
-        db.clearDatabase();
+        //db.clearDatabase();(added to updateTable())
 
         //TODO: BUG: New buttons are adding small
         updateTable();
@@ -466,8 +512,8 @@ void MainWindow::changeRecord()
 
         successfulBox->show();
 
-        //TODO: update the model
-        db.clearDatabase();
+        //update the model
+        //db.clearDatabase();(added to updateTable())
 
         updateTable();
     } else {

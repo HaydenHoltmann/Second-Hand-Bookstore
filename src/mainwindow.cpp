@@ -1,4 +1,13 @@
 #include "mainwindow.h"
+#include "addwindow.h"
+#include "bookdelegate.h"
+#include "bookmodel.h"
+#include "cartaddwidget.h"
+#include "cartdelegate.h"
+#include "cartlog.h"
+#include "cartwindow.h"
+#include "editwindow.h"
+#include "logwindow.h"
 #include <QDebug>
 #include <QFile>
 #include <QGridLayout>
@@ -16,14 +25,6 @@
 #include <QStringList>
 #include <QTableView>
 #include <QToolBar>
-#include "addwindow.h"
-#include "bookdelegate.h"
-#include "bookmodel.h"
-#include "cartaddwidget.h"
-#include "cartdelegate.h"
-#include "cartlog.h"
-#include "cartwindow.h"
-#include "editwindow.h"
 #include <vector>
 
 MainWindow::MainWindow(QWidget* parent)
@@ -42,6 +43,8 @@ MainWindow::MainWindow(QWidget* parent)
     cartButton = new QPushButton(icon, "Cart");
     newBookButton = new QPushButton("Add");
     editButton = new QPushButton("Edit");
+    removeButton = new QPushButton("Remove");
+    salesLogButton = new QPushButton("View Log");
     searchEdit = new QLineEdit();
     searchEdit->setPlaceholderText("Search");
 
@@ -54,6 +57,7 @@ MainWindow::MainWindow(QWidget* parent)
     cartWin = new CartWindow(this);
     addWin = new AddWindow(this);
     editWin = new EditWindow(this);
+    logWin = new LogWindow(this);
 
     //ToolBars-------
     QToolBar* sideBar = new QToolBar;
@@ -61,10 +65,12 @@ MainWindow::MainWindow(QWidget* parent)
 
     sideBar->addWidget(newBookButton);
     sideBar->addWidget(editButton);
+    sideBar->addWidget(removeButton);
     sideBar->setMovable(false);
 
     topBar->addWidget(searchEdit);
     topBar->addWidget(cartButton);
+    topBar->addWidget(salesLogButton);
     topBar->setMovable(false);
 
     //Status bar-------
@@ -139,6 +145,12 @@ MainWindow::MainWindow(QWidget* parent)
     connect(editButton, SIGNAL(clicked(bool)), editWin, SLOT(show()));
     connect(editButton, SIGNAL(clicked(bool)), this, SLOT(setEditWinFields()));
     connect(editWin, SIGNAL(recordChanged()), this, SLOT(changeRecord()));
+
+    // Remove Button
+    connect(removeButton, SIGNAL(clicked(bool)), this, SLOT(removeRecord()));
+
+    // Sales Log
+    connect(salesLogButton, SIGNAL(clicked(bool)), logWin, SLOT(show()));
 }
 
 MainWindow::~MainWindow() {}
@@ -554,3 +566,26 @@ void MainWindow::changeRecord()
         problemBox->show();
     }
 }
+
+void MainWindow::removeRecord()
+{
+    QModelIndexList list = table->selectionModel()->selectedIndexes();
+    std::vector<std::string> removeList;
+
+    // If quantity is > than 1 ask if you want to change quantity
+    QMessageBox* sureBox = new QMessageBox(this);
+
+    sureBox->setText("Are you sure you want to remove this book?");
+    sureBox->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+
+    if (sureBox->exec() == QMessageBox::Yes)
+    {
+        if (list.size() != 0) // Put this before the message box so if nothing is selected it will show a different message
+        {
+            removeList.push_back(list[0].data().toString().toStdString());
+            db.removeRecords(removeList);
+            updateTable();
+        }
+    }
+}
+

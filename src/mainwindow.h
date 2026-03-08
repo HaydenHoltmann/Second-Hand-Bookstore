@@ -17,6 +17,7 @@ class BookDelegate;
 class CartWindow;
 class AddWindow;
 class EditWindow;
+class LogWindow;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
@@ -35,6 +36,7 @@ public:
   void addBook();
   void setEditWinFields();
   void changeRecord();
+  void removeRecord();
 
   private:
   Database db;
@@ -47,6 +49,8 @@ public:
   QPushButton* cartButton;
   QPushButton* newBookButton;
   QPushButton* editButton;
+  QPushButton* removeButton;
+  QPushButton* salesLogButton;
   QLineEdit* searchEdit;
 
   QLabel* bookNoLabel;
@@ -72,6 +76,7 @@ public:
   CartWindow* cartWin;
   AddWindow* addWin;
   EditWindow* editWin;
+  LogWindow* logWin;
 
   void updateTable();
 };

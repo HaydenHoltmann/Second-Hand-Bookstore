@@ -13,6 +13,8 @@ CartAddWidget::CartAddWidget(QWidget* parent)
 
     layout = new QHBoxLayout;
 
+    pressed = false;
+
     layout->addWidget(addButton);
     layout->addWidget(quantityBox);
 
@@ -55,6 +57,10 @@ QSpinBox *CartAddWidget::getSpinBox()
     return quantityBox;
 }
 
+void CartAddWidget::setSpinZero()
+{
+    quantityBox->setValue(0);
+}
 
 void CartAddWidget::test()
 {
@@ -78,6 +84,7 @@ void CartAddWidget::add()
 
     quantityBox->setValue(quantity + 1);
     quantityBox->show();
+    // pressed = true;
 }
 
 void CartAddWidget::hideSpinBox(QString value)

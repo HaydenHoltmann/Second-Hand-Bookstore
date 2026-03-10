@@ -10,7 +10,11 @@ class CartLog
 public:
     CartLog();
     enum errorCodes { OK = 0 };
-    enum columns { PRICE = 8 };
+    enum columns
+    {
+        PRICE = 8,
+        QUANTITY = 9
+    };
     int createLog();
     int addLog(std::vector<std::vector<std::string>> log);
 

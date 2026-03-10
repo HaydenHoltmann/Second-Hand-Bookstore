@@ -18,6 +18,7 @@ public:
     void setButtonMaxSize(int width, int height);
     QPushButton* getButton();
     QSpinBox* getSpinBox();
+    void setSpinZero();
 
 signals:
     void buttonPressed(bool);
@@ -32,7 +33,7 @@ private:
     QPushButton* addButton;
     QSpinBox* quantityBox;
     QHBoxLayout* layout;
-
+    bool pressed;
 };
 
 #endif // CARTADDWIDGET_H

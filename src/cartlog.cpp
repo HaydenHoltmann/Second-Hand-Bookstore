@@ -141,7 +141,7 @@ int CartLog::addLog(std::vector<std::vector<std::string> > log)
             file << log[j][i] << " | ";
 
             if (j == PRICE) {
-                cartTotal += std::stod(log[j][i]);
+                cartTotal += (std::stod(log[j][i]) * std::stod(log[QUANTITY][i]));
             }
         }
         file << std::endl;

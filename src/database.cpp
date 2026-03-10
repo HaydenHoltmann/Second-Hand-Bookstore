@@ -129,6 +129,11 @@ std::vector<std::string> Database::getColumns()
 
 void Database::removeRecords(std::vector<std::string> recordIDs)
 {
+    if (recordIDs.size() == 0)
+    {
+        return;
+    }
+
     // Test
     std::cout << "removeRecords() in Database is running ..." << std::endl;
     for (int y = 0; y < recordIDs.size(); y++)
@@ -202,6 +207,13 @@ WHERE book_id = " + recordID
                       + ";";
 
     exit = sqlite3_exec(db, sql.c_str(), NULL, 0, NULL);
+
+    std::cout << sql << std::endl;
+
+    if (exit != SQLITE_OK)
+    {
+        std::cerr << "There was an issue updating record." << std::endl;
+    }
 
     return exit;
 }

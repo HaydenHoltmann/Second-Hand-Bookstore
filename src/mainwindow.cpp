@@ -358,8 +358,6 @@ void MainWindow::updateCart()
 
     for(int y = 0; y < cartDB[BookModel::PRICE].size(); y++)
     {
-        //qDebug() << "Price: " << cartDB[BookModel::PRICE][y];
-        //qDebug() << "Quantity: " << cartDB[BookModel::QUANTITY][y];
         currentCost += (std::stod(cartDB[BookModel::PRICE][y])  * std::stod(cartDB[BookModel::QUANTITY][y]));
     }
 
@@ -386,35 +384,10 @@ void MainWindow::emptyCart()
     cartDel->setData(columnNames, cartDB);
     cartWin->updateTable();
 
-    //TODO: Set spinboxes to zero-------
-    for(int j = 0; j < addWidgets.size(); j++)
-    {
-        QSpinBox* currentBox = addWidgets[j]->getSpinBox();
+    // Set spinboxes to zero-------
+    updateTable();
 
-        if(currentBox->value() > 0)
-        {
-            //currentBox->setValue(0);
-            qDebug() << addWidgets.size();
-            /*delete addWidgets[j];
-
-            addWidgets[j] = new CartAddWidget;
-            QStandardItem* newItem = model->getModel()->item(j, columns);
-
-             //Returns the model index of the standard item
-            QModelIndex modelIndex = newItem->index();
-
-            addToCartButton = addWidgets[j]->getButton();
-            addToCartButton->setAccessibleName(QString::number(j));
-            addWidget->getSpinBox()->setAccessibleName(QString::number(j));
-
-
-             //Adds a widget in the cell of the model index
-            addWidget->setButtonMaxSize(40, 40);
-            table->setIndexWidget(modelIndex, addWidgets[j]);*/
-        }
-    }
-
-    // TODO: Clear cart total
+    // Clear cart total
     cartWin->updateTotal(0);
     cartAmountLabel->setText(QString("Cart Total: R%0").arg(QString::number(0, 'f', 2)));
 }
@@ -464,7 +437,7 @@ void MainWindow::makePurchase()
                     }
                 }
 
-                db.updateRecord(record[0], record);
+                db.updateRecord(tempDB[BookModel::ID][std::stoi(cartDB[0][i]) - 1], record);
             }
             else
             {
@@ -574,17 +547,28 @@ void MainWindow::removeRecord()
 
     // If quantity is > than 1 ask if you want to change quantity
     QMessageBox* sureBox = new QMessageBox(this);
+    QMessageBox* noSelectBox = new QMessageBox(this);
 
-    sureBox->setText("Are you sure you want to remove this book?");
-    sureBox->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-
-    if (sureBox->exec() == QMessageBox::Yes)
+    if (list.empty())
     {
-        if (list.size() != 0) // Put this before the message box so if nothing is selected it will show a different message
+        noSelectBox->setText("No book was selected.");
+        noSelectBox->setStandardButtons(QMessageBox::Ok);
+
+        noSelectBox->show();
+    }
+    else
+    {
+        sureBox->setText("Are you sure you want to remove this book? \n\nWarning: This will completely remove the book from the database. If you want to reduce quantity, use the 'Edit' button.");
+        sureBox->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+
+        if (sureBox->exec() == QMessageBox::Yes)
         {
-            removeList.push_back(list[0].data().toString().toStdString());
-            db.removeRecords(removeList);
-            updateTable();
+            if (list.size() != 0) // Put this before the message box so if nothing is selected it will show a different message
+            {
+                removeList.push_back(list[0].data().toString().toStdString());
+                db.removeRecords(removeList);
+                updateTable();
+            }
         }
     }
 }

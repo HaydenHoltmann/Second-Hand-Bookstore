@@ -16,4 +16,5 @@ Second_Hand_Book_Store
 CMakeLists.txt.user
 log.txt
 *.sqlite
+!books_test.sqlite
 new_db.sh

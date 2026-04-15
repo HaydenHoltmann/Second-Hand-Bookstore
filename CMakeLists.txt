@@ -28,7 +28,6 @@ set(PROJECT_SOURCES
         src/bookmodel.cpp
         src/bookdelegate.h
         src/bookdelegate.cpp
-        stylesheets.qss
         src/cartaddwidget.h
         src/cartaddwidget.cpp
         src/cartdelegate.h

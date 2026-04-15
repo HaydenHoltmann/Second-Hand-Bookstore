@@ -1,6 +1,7 @@
 #ifndef CARTWINDOW_H
 #define CARTWINDOW_H
 
+#include <QList>
 #include <QMainWindow>
 #include <vector>
 
@@ -9,6 +10,7 @@ class QPushButton;
 class CartModel;
 class QLabel;
 class BookDelegate;
+class CartRemoveWidget;
 
 class CartWindow : public QMainWindow
 {
@@ -30,9 +32,18 @@ private:
     QTableView* cartTable;
     QPushButton* emptyCartButton;
     QPushButton* buyButton;
+    QPushButton* removeFromCartButton;
     QLabel* cartTotalLabel;
 
     CartModel* model;
+
+    CartRemoveWidget* removeWidget;
+
+    QList<CartRemoveWidget*> removeWidgets;
+    QList<QPushButton*> buttonList;
+
+    int rows;
+    int columns;
 };
 
 #endif // CARTWINDOW_H

@@ -1,12 +1,14 @@
 #include "cartwindow.h"
-#include <QTableView>
-#include <QPushButton>
-#include <QToolBar>
-#include "cartmodel.h"
-#include <QDebug>
-#include <QMessageBox>
-#include <QLabel>
 #include "bookdelegate.h"
+#include "cartmodel.h"
+#include "cartremovewidget.h"
+#include <QDebug>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTableView>
+#include <QToolBar>
 
 CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 {
@@ -32,11 +34,9 @@ CartWindow::CartWindow(QWidget* parent) : QMainWindow(parent)
 
     model = CartModel::getInstance();
 
-    cartTable->setModel(model->getModel());
+    updateTable();
 
-
-
-    //Window-------
+    // Window-------
     this->setCentralWidget(cartTable);
     this->addToolBar(Qt::BottomToolBarArea, bottomBar);
     this->setWindowTitle("Cart");
@@ -55,6 +55,35 @@ void CartWindow::updateTotal(double total)
 void CartWindow::updateTable()
 {
     cartTable->setModel(model->getModel());
+
+    rows = model->getRows();
+    columns = model->getColumns();
+
+    // Adding buttons to view
+    for (int i = 0; i < rows; i++)
+    {
+        QStandardItem* newItem = model->getModel()->item(i, columns);
+
+        // Returns the model index of the standard item
+        QModelIndex modelIndex = newItem->index();
+
+        removeWidget = new CartRemoveWidget;
+        // addWidget->setStyleSheet("background-color: red");
+        removeWidgets.append(removeWidget);
+
+        removeFromCartButton = removeWidget->getButton();
+        removeFromCartButton->setAccessibleName(QString::number(i));
+        removeWidget->getSpinBox()->setAccessibleName(QString::number(i));
+
+        // Adds a widget in the cell of the model index
+        removeWidget->setButtonMaxSize(40, 40);
+        cartTable->setIndexWidget(modelIndex, removeWidget);
+
+        // Add button to list
+        buttonList.append(removeFromCartButton);
+
+        // TODO: If name too long to fit column, add tooltip that shows full name when hovering over the cell
+    }
 }
 
 void CartWindow::emptyTheCart()
